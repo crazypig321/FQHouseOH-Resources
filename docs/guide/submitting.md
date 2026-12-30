@@ -1,6 +1,20 @@
 # 投稿流程（PR / Issue）
 
-本站为 GitHub Pages 静态站点，**没有后端，也不在站点内直接写入仓库**。所有投稿通过 GitHub PR 或 Issue 完成。
+本站为 GitHub Pages 静态站点，没有自建后端，但有内置的网页投稿工具：在浏览器内用你的 GitHub Token 直接调用 GitHub API 创建分支并提交 PR。
+
+## 方式零：网页投稿（最方便，推荐）
+
+打开[网页投稿](/submit)，按以下步骤操作：
+
+1. 填写 GitHub Token 并点击「验证 Token」；
+   - 推荐 **Fine-grained personal access token**：仅授权 `crazypig321/FQHouseOH-Resources` 仓库，权限开启 `Contents: Read and write` 与 `Pull requests: Read and write`；
+   - 或 classic token，勾选 `public_repo` 即可。
+2. 选择资源类型，填写 `meta.json` 字段（名称、id、版本、说明、作者、标签、许可、更新日期等）。
+3. 粘贴载荷 JSON（或选择本地载荷文件；字体类型直接选择字体文件），可点「填入示例模板」。
+4. 点击「仅本地校验」确认格式无误，再点击「创建 Pull Request」。
+5. 成功后页面会给出 PR 链接；GitHub Actions 会自动校验，审核合并后资源上线。
+
+> Token 只保存在当前浏览器会话（sessionStorage），仅用于直接请求 `api.github.com`，不会写到任何其他服务器，也不会进入仓库；不用时可在 GitHub 撤销。
 
 ## 方式一：Pull Request 投稿（推荐）
 

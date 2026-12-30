@@ -13,8 +13,8 @@ hero:
       text: 资源标准与 AI 生成指南
       link: /standards/
     - theme: alt
-      text: 投稿指南
-      link: /guide/submitting
+      text: 网页投稿（自动提 PR）
+      link: /submit
 
 features:
   - title: 七类资源一站收录
