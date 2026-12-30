@@ -170,7 +170,7 @@ async function openThemePreview(r) {
   if (!data) {
     themePreviewLoading.value = key
     try {
-      const res = await fetch(payloadHref(r))
+      const res = await fetch(payloadHref(r), { cache: 'no-store' })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       data = await res.json()
       themeDataCache[key] = data
@@ -327,7 +327,8 @@ async function copyUrl(r) {
 
 onMounted(async () => {
   try {
-    const res = await fetch(withBase('/resources/index.json'))
+    const url = `${withBase('/resources/index.json')}?t=${Date.now()}`
+    const res = await fetch(url, { cache: 'no-store' })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     catalog.value = await res.json()
   } catch (e) {
