@@ -572,8 +572,10 @@ async function prepareIssue() {
   const baseUrl = `https://github.com/${repo.owner}/${repo.repoName}/issues/new`
   const encodedTitle = encodeURIComponent(title)
   const encodedBody = encodeURIComponent(body)
-  if (encodedTitle.length + encodedBody.length < 6000) {
-    issueUrl.value = `${baseUrl}?title=${encodedTitle}&body=${encodedBody}&labels=resource-submission`
+  const queryPrefill = `?title=${encodedTitle}&body=${encodedBody}&labels=resource-submission`
+  // GitHub / 浏览器 URL 长度有限（约 8KB），超长时只能预填标题，正文自动复制由用户粘贴
+  if (baseUrl.length + queryPrefill.length <= 7900) {
+    issueUrl.value = `${baseUrl}${queryPrefill}`
     issuePrefilled.value = true
   } else {
     issueUrl.value = `${baseUrl}?title=${encodedTitle}&labels=resource-submission`
@@ -582,9 +584,32 @@ async function prepareIssue() {
   return true
 }
 
+async function writeClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch (e) {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    document.body.appendChild(ta)
+    ta.select()
+    const ok = document.execCommand('copy')
+    document.body.removeChild(ta)
+    return ok
+  }
+}
+
 async function openIssue() {
   const ok = await prepareIssue()
   if (!ok) return
+  if (!issuePrefilled.value && issueContent.value) {
+    // 链接过长无法预填正文：先自动复制正文，用户到 Issue 页 Ctrl+V 即可
+    await writeClipboard(issueContent.value)
+    issueCopied.value = true
+    setTimeout(() => {
+      issueCopied.value = false
+    }, 4000)
+  }
   window.open(issueUrl.value, '_blank', 'noopener')
   issueOpened.value = true
 }
@@ -592,17 +617,7 @@ async function openIssue() {
 async function copyIssueContent() {
   const ok = await prepareIssue()
   if (!ok) return
-  const text = issueContent.value
-  try {
-    await navigator.clipboard.writeText(text)
-  } catch (e) {
-    const ta = document.createElement('textarea')
-    ta.value = text
-    document.body.appendChild(ta)
-    ta.select()
-    document.execCommand('copy')
-    document.body.removeChild(ta)
-  }
+  await writeClipboard(issueContent.value)
   issueCopied.value = true
   setTimeout(() => {
     issueCopied.value = false
@@ -623,7 +638,7 @@ onMounted(() => {
   <div class="fq-submit">
     <div class="fq-notice">
       填写资源信息与载荷后，可选择两种投稿方式：
-      <strong>Issue 投稿（无需 Token）</strong>——打开 GitHub Issue 并自动填好标题与正文，在 GitHub 上点提交即可；
+      <strong>Issue 投稿（无需 Token）</strong>——打开 GitHub Issue 并自动填好标题与正文（内容超长时自动复制正文并预填标题，粘贴即可），在 GitHub 上点提交即可；
       <strong>自动创建 PR（需 GitHub Token）</strong>——页面直接调用 GitHub API 创建分支并开启 Pull Request。
       Token 只保存在当前浏览器会话（sessionStorage），仅用于请求 <code>api.github.com</code>，不会写入仓库。
     </div>
@@ -884,7 +899,7 @@ onMounted(() => {
           请在已登录 GitHub 的标签页中检查内容并点击 <em>Submit new issue</em>。
           <template v-if="!issuePrefilled">
             <div class="fq-help">
-              内容较长，无法全部通过链接预填：请点击「复制 Issue 内容」后粘贴到 Issue 正文中（或分段粘贴）。
+              内容较长无法通过链接预填正文：已自动复制 Issue 内容并打开带标题的新 Issue 页面，请在新页面正文处按 <strong>Ctrl+V</strong> 粘贴后提交（也可点击下方「复制 Issue 内容」再次复制）。
             </div>
           </template>
         </div>
@@ -900,7 +915,7 @@ onMounted(() => {
             {{ issueCopied ? '已复制 Issue 内容' : '复制 Issue 内容' }}
           </button>
           <button class="fq-btn is-primary" type="button" :disabled="!!busy" @click="openIssue">
-            打开 GitHub Issue（自动填好）
+            打开 GitHub Issue（自动填好 / 超长自动复制）
           </button>
         </div>
       </template>
