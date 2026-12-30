@@ -13,7 +13,7 @@ FQHouseOH 资源站是 **FQHouseOH（番茄之家鸿蒙版）** 的官方资源�
 
 本站只做静态托管，没有自建后端。投稿通过 GitHub 完成：
 
-- **网页投稿（最方便，推荐）**：打开[网页投稿](/submit)，填写表单并用 GitHub Token 授权，页面会直接在仓库创建分支并提交 PR，CI 自动校验。
+- **网页投稿（最方便，推荐）**：打开[网页投稿](/submit)填表，可选择 **Issue 投稿（无需 Token）** 自动生成 Issue 内容并打开 GitHub 提交，或选择自动创建 PR。
 - **GitHub CLI 投稿（无需填 Token）**：本地已安装并登录 `gh`（`gh auth login`）时，运行 `npm run submit` 即可复用 CLI 登录态创建 PR，详见[投稿流程](/guide/submitting)。
 - **PR 投稿**：在仓库 `resources/<type>/<id>/` 下新增资源目录，提交 Pull Request，CI 会自动校验。
 - **Issue 投稿**：通过仓库的「资源投稿」Issue 表单提交，由维护者审核后合并。

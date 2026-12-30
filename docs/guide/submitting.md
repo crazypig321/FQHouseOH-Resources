@@ -2,17 +2,25 @@
 
 本站为 GitHub Pages 静态站点，没有自建后端，但有内置的网页投稿工具：在浏览器内用你的 GitHub Token 直接调用 GitHub API 创建分支并提交 PR。
 
-## 方式零：网页投稿（最方便，推荐）
+## 方式零：网页投稿
 
-打开[网页投稿](/submit)，按以下步骤操作：
+打开[网页投稿](/submit)，填写资源类型、`meta.json` 字段与载荷 JSON（可点「填入示例模板」，也可选本地载荷文件或字体文件），表单支持两种提交方式：
 
-1. 填写 GitHub Token 并点击「验证 Token」；
+### A. Issue 投稿（无需 Token，最省事）
+
+1. 在页面顶部选择「方式二：Issue 投稿（无需 Token）」；
+2. 填写表单后点击「打开 GitHub Issue（自动填好）」，浏览器会打开已预填标题与正文的新建 Issue 页面；
+3. 在已登录 GitHub 的页面中检查内容并点击 **Submit new issue**；字体文件可直接拖拽到 Issue 编辑框上传，或粘贴下载链接；
+4. 内容过长无法全部预填时，点击「复制 Issue 内容」粘贴到 Issue 正文即可；
+5. 维护者审核后会代为添加 `resources/<type>/<id>/` 目录并合并。
+
+### B. 自动创建 PR（需 GitHub Token）
+
+1. 选择「方式一：自动创建 PR（需 GitHub Token）」，填写 GitHub Token 并点击「验证 Token」；
    - 推荐 **Fine-grained personal access token**：仅授权 `crazypig321/FQHouseOH-Resources` 仓库，权限开启 `Contents: Read and write` 与 `Pull requests: Read and write`；
    - 或 classic token，勾选 `public_repo` 即可。
-2. 选择资源类型，填写 `meta.json` 字段（名称、id、版本、说明、作者、标签、许可、更新日期等）。
-3. 粘贴载荷 JSON（或选择本地载荷文件；字体类型直接选择字体文件），可点「填入示例模板」。
-4. 点击「仅本地校验」确认格式无误，再点击「创建 Pull Request」。
-5. 成功后页面会给出 PR 链接；GitHub Actions 会自动校验，审核合并后资源上线。
+2. 点击「仅本地校验」确认格式无误，再点击「创建 Pull Request」；
+3. 成功后页面会给出 PR 链接；GitHub Actions 会自动校验，审核合并后资源上线。
 
 > Token 只保存在当前浏览器会话（sessionStorage），仅用于直接请求 `api.github.com`，不会写到任何其他服务器，也不会进入仓库；不用时可在 GitHub 撤销。
 

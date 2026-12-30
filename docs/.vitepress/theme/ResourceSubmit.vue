@@ -52,6 +52,13 @@ const errors = ref([])
 const warnings = ref([])
 const result = ref(null)
 
+const submitMode = ref('issue')
+const issueContent = ref('')
+const issueUrl = ref('')
+const issuePrefilled = ref(true)
+const issueCopied = ref(false)
+const issueOpened = ref(false)
+
 watch(type, () => {
   payloadText.value = ''
   payloadFile.value = null
@@ -60,6 +67,17 @@ watch(type, () => {
   errors.value = []
   warnings.value = []
   result.value = null
+  issueContent.value = ''
+  issueOpened.value = false
+})
+
+watch(submitMode, () => {
+  errors.value = []
+  warnings.value = []
+  result.value = null
+  issueContent.value = ''
+  issueOpened.value = false
+  issueCopied.value = false
 })
 
 function useSample() {
@@ -379,6 +397,92 @@ function resetForm() {
   warnings.value = []
 }
 
+function parseRepoInput() {
+  const repoMatch = repoInput.value.trim().match(/^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/)
+  if (!repoMatch) return null
+  return { owner: repoMatch[1], repoName: repoMatch[2] }
+}
+
+async function prepareIssue() {
+  issueContent.value = ''
+  issueUrl.value = ''
+  issueCopied.value = false
+  issueOpened.value = false
+  const ok = await runValidate()
+  if (!ok) return false
+  const repo = parseRepoInput()
+  if (!repo) {
+    errors.value = ['目标仓库格式应为 owner/repo']
+    return false
+  }
+  const m = buildMeta()
+  const typeKey = type.value
+  const lines = []
+  lines.push('## 资源投稿（网页生成）', '')
+  lines.push(`- 资源类型：\`${typeKey}\`（${typeDef.value.label}）`)
+  lines.push(`- 资源 id：\`${m.id}\``)
+  lines.push(`- 资源名称：${m.name}`)
+  lines.push(`- 作者：${m.author}`)
+  lines.push(`- 许可：${m.license}`)
+  lines.push(`- 版本：${m.version}`)
+  lines.push(`- 标签：${(m.tags || []).join('、') || '（无）'}`)
+  lines.push(`- AI 生成：${m.aiGenerated ? '是' : '否'}`)
+  lines.push('')
+  lines.push('### meta.json', '', '```json', JSON.stringify(m, null, 2), '```', '')
+  if (typeKey === 'font') {
+    const info = fontFileInfo.value
+    lines.push('### 字体文件', '')
+    lines.push(`- 文件名：\`${m.font.file}\`（${(info ? info.size / 1024 / 1024 : 0).toFixed(2)} MB，${m.font.format.toUpperCase()}）`)
+    lines.push('- 请将字体文件直接拖拽到本 Issue 的编辑框中上传，或将下载链接 / 网盘链接粘贴在下方：', '', '<在此粘贴下载链接，或拖拽字体文件到编辑框>', '')
+  } else {
+    const payloadText = (await resolvePayloadText()).trim()
+    lines.push(`### 载荷内容（${typeDef.value.payloadFile}）`, '', '```json', payloadText, '```', '')
+  }
+  lines.push('### 使用说明 / 测试情况', '', m.notes || m.description || '（无）', '')
+  lines.push('### 自检', '', '- [x] 已通过网页端格式与密钥校验（由网页投稿工具生成）', '- [x] 不含任何密钥、Token、Cookie、账号密码', '- [ ] 已在 FQHouseOH 中按导入说明实测可用')
+  const body = lines.join('\n')
+  issueContent.value = body
+  const title = `[资源投稿] ${typeKey}/${m.id} - ${m.name}`
+  const baseUrl = `https://github.com/${repo.owner}/${repo.repoName}/issues/new`
+  const encodedTitle = encodeURIComponent(title)
+  const encodedBody = encodeURIComponent(body)
+  if (encodedTitle.length + encodedBody.length < 6000) {
+    issueUrl.value = `${baseUrl}?title=${encodedTitle}&body=${encodedBody}&labels=resource-submission`
+    issuePrefilled.value = true
+  } else {
+    issueUrl.value = `${baseUrl}?title=${encodedTitle}&labels=resource-submission`
+    issuePrefilled.value = false
+  }
+  return true
+}
+
+async function openIssue() {
+  const ok = await prepareIssue()
+  if (!ok) return
+  window.open(issueUrl.value, '_blank', 'noopener')
+  issueOpened.value = true
+}
+
+async function copyIssueContent() {
+  const ok = await prepareIssue()
+  if (!ok) return
+  const text = issueContent.value
+  try {
+    await navigator.clipboard.writeText(text)
+  } catch (e) {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    document.body.appendChild(ta)
+    ta.select()
+    document.execCommand('copy')
+    document.body.removeChild(ta)
+  }
+  issueCopied.value = true
+  setTimeout(() => {
+    issueCopied.value = false
+  }, 2500)
+}
+
 onMounted(() => {
   try {
     const saved = sessionStorage.getItem(TOKEN_KEY)
@@ -392,12 +496,28 @@ onMounted(() => {
 <template>
   <div class="fq-submit">
     <div class="fq-notice">
-      填写资源信息与载荷后，页面会通过 GitHub API
-      <strong>自动在目标仓库创建分支并提交 Pull Request</strong>，无需安装任何工具。
-      Token 只保存在当前浏览器会话（sessionStorage），仅用于直接请求 <code>api.github.com</code>，不会发送到其他服务器，也不会写入仓库。
+      填写资源信息与载荷后，可选择两种投稿方式：
+      <strong>Issue 投稿（无需 Token）</strong>——打开 GitHub Issue 并自动填好标题与正文，在 GitHub 上点提交即可；
+      <strong>自动创建 PR（需 GitHub Token）</strong>——页面直接调用 GitHub API 创建分支并开启 Pull Request。
+      Token 只保存在当前浏览器会话（sessionStorage），仅用于请求 <code>api.github.com</code>，不会写入仓库。
     </div>
 
-    <section class="fq-panel">
+    <div class="fq-mode-tabs">
+      <button
+        class="fq-tab"
+        :class="{ 'is-active': submitMode === 'issue' }"
+        type="button"
+        @click="submitMode = 'issue'"
+      >方式二：Issue 投稿（无需 Token）</button>
+      <button
+        class="fq-tab"
+        :class="{ 'is-active': submitMode === 'pr' }"
+        type="button"
+        @click="submitMode = 'pr'"
+      >方式一：自动创建 PR（需 GitHub Token）</button>
+    </div>
+
+    <section v-if="submitMode === 'pr'" class="fq-panel">
       <h3>1. 连接 GitHub</h3>
       <div class="fq-row">
         <div class="fq-field fq-grow">
@@ -511,6 +631,10 @@ onMounted(() => {
       </template>
     </section>
 
+    <div v-if="submitMode === 'issue'" class="fq-ok">
+      Issue 投稿无需填写 Token：点击下方「打开 GitHub Issue（自动填好）」后，在已登录 GitHub 的浏览器页面点击 Submit new issue 即可；维护者审核后会代为添加资源目录并合并。
+    </div>
+
     <section class="fq-panel">
       <h3>3. 资源载荷</h3>
       <p class="fq-help">
@@ -569,7 +693,7 @@ onMounted(() => {
     </section>
 
     <section class="fq-panel">
-      <h3>4. 校验并提交 PR</h3>
+      <h3>{{ submitMode === 'issue' ? '4. 校验并打开 GitHub Issue' : '4. 校验并提交 PR' }}</h3>
       <div v-if="errors.length" class="fq-errors">
         <strong>校验/提交失败：</strong>
         <ul>
@@ -581,24 +705,54 @@ onMounted(() => {
           <li v-for="(w, i) in warnings" :key="i">{{ w }}</li>
         </ul>
       </div>
-      <div v-if="result" class="fq-result">
-        <strong>PR 已创建：</strong>
-        <a :href="result.url" target="_blank" rel="noreferrer">#{{ result.number }} {{ result.url }}</a>
-        <div class="fq-help">
-          分支：<code>{{ result.branch }}</code>；目标仓库：<code>{{ result.repo }}</code>。
-          GitHub Actions 会自动校验该 PR；校验通过且审核合并后，资源将出现在资源库。
-        </div>
-        <div class="fq-help">
-          提示：如需继续提交其他资源，<button class="fq-btn" type="button" @click="resetForm">重新填写</button>
-        </div>
-      </div>
 
-      <div class="fq-actions">
-        <button class="fq-btn" type="button" :disabled="!!busy" @click="runValidate">仅本地校验</button>
-        <button class="fq-btn is-primary" type="button" :disabled="!!busy" @click="submit">
-          {{ busy ? busy : '创建 Pull Request' }}
-        </button>
-      </div>
+      <template v-if="submitMode === 'issue'">
+        <div v-if="issueOpened" class="fq-result">
+          <strong>已打开 GitHub Issue 页面。</strong>
+          请在已登录 GitHub 的标签页中检查内容并点击 <em>Submit new issue</em>。
+          <template v-if="!issuePrefilled">
+            <div class="fq-help">
+              内容较长，无法全部通过链接预填：请点击「复制 Issue 内容」后粘贴到 Issue 正文中（或分段粘贴）。
+            </div>
+          </template>
+        </div>
+        <div v-if="issueContent" class="fq-field">
+          <div class="fq-help">
+            已生成的 Issue 内容（也可手动复制粘贴到 GitHub Issue 表单）：
+          </div>
+          <pre class="fq-preview" style="max-height: 320px">{{ issueContent }}</pre>
+        </div>
+        <div class="fq-actions">
+          <button class="fq-btn" type="button" :disabled="!!busy" @click="runValidate">仅本地校验</button>
+          <button class="fq-btn" type="button" :disabled="!!busy" @click="copyIssueContent">
+            {{ issueCopied ? '已复制 Issue 内容' : '复制 Issue 内容' }}
+          </button>
+          <button class="fq-btn is-primary" type="button" :disabled="!!busy" @click="openIssue">
+            打开 GitHub Issue（自动填好）
+          </button>
+        </div>
+      </template>
+
+      <template v-else>
+        <div v-if="result" class="fq-result">
+          <strong>PR 已创建：</strong>
+          <a :href="result.url" target="_blank" rel="noreferrer">#{{ result.number }} {{ result.url }}</a>
+          <div class="fq-help">
+            分支：<code>{{ result.branch }}</code>；目标仓库：<code>{{ result.repo }}</code>。
+            GitHub Actions 会自动校验该 PR；校验通过且审核合并后，资源将出现在资源库。
+          </div>
+          <div class="fq-help">
+            提示：如需继续提交其他资源，<button class="fq-btn" type="button" @click="resetForm">重新填写</button>
+          </div>
+        </div>
+
+        <div class="fq-actions">
+          <button class="fq-btn" type="button" :disabled="!!busy" @click="runValidate">仅本地校验</button>
+          <button class="fq-btn is-primary" type="button" :disabled="!!busy" @click="submit">
+            {{ busy ? busy : '创建 Pull Request' }}
+          </button>
+        </div>
+      </template>
       <p class="fq-help">
         提交前请确认：不含任何密钥 / Token / Cookie；资源内容与素材有权发布（字体/图片许可允许再分发）；载荷已在 FQHouseOH 中实测可用。
       </p>

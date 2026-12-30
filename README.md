@@ -42,7 +42,7 @@ npm run new -- --type ai-rule --id my-rule --name "我的规则"   # 新建资�
 
 本站只做静态托管，没有自建后端。投稿走 GitHub：
 
-- **网页投稿（推荐）**：打开站点 `/submit` 页面，填写资源信息与载荷，填写 GitHub Token 后页面会自动创建分支并提交 PR。
+- **网页投稿（推荐）**：打开站点 `/submit` 页面，填写资源信息与载荷；可选择 **Issue 投稿（无需 Token）** 自动生成 Issue 内容并打开 GitHub 提交，或填写 GitHub Token 自动创建 PR。
 - **GitHub CLI 投稿（无需填 Token）**：安装并登录 `gh`（`gh auth login`）后，在本地运行 `npm run submit`（自动收集 `resources/` 下有改动的资源）或 `npm run submit -- <type>/<id>`，复用 CLI 登录态创建 PR，不改动本地分支。
 - **PR 投稿**：按规范新增 `resources/<type>/<id>/` 目录并在 PR 中说明，CI 自动校验。
 - **Issue 投稿**：通过「资源投稿」Issue 表单提交，维护者据此合并。
