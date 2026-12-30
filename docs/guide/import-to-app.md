@@ -6,7 +6,24 @@
 https://<站点域名>/<base>/resources/<type>/<id>/data.json
 ```
 
-在资源卡片点击「复制网络导入地址」即可得到完整地址。若页面托管在 GitHub Pages 且网络导入失败，可改用 GitHub Raw 地址（将站点域名替换为 `raw.githubusercontent.com/<用户名>/FQHouseOH-Resources/main/resources/...`）。
+在资源卡片点击「复制网络导入地址」即可得到完整地址。
+
+### 镜像地址（访问较慢 / 无法直连 GitHub Pages 时）
+
+- 资源卡片提供「复制镜像导入地址」按钮，生成 jsDelivr CDN 地址（读取仓库中的原始载荷文件）：
+
+  ```text
+  https://cdn.jsdelivr.net/gh/crazypig321/FQHouseOH-Resources@main/resources/<type>/<id>/data.json
+  ```
+
+  适用于支持网络导入的 json 类型（书源 / AI 规则 / TTS 引擎 / 正文替换规则），国内访问通常比 GitHub Pages 稳定。
+- 也可手动将站点域名替换为 GitHub Raw 地址（需网络可访问 `raw.githubusercontent.com`）：
+
+  ```text
+  https://raw.githubusercontent.com/crazypig321/FQHouseOH-Resources/main/resources/<type>/<id>/data.json
+  ```
+
+- 注意：镜像只镜像仓库里的**原始资源文件**；主题 `.fqtheme`、字体文件和分角色方案仍建议下载后本地导入。网站页面本身若需镜像访问，通常需借助支持代理 GitHub Pages 的镜像服务，或将站点构建产物另行部署到国内可直连的静态托管平台。
 
 ## 各类型导入位置
 

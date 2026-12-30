@@ -12,6 +12,7 @@ const keyword = ref('')
 const activeType = ref(props.type || 'all')
 const expandedKey = ref('')
 const copiedKey = ref('')
+const copiedMirrorKey = ref('')
 const previews = ref({})
 const previewLoading = ref('')
 
@@ -90,6 +91,33 @@ function importUrl(r) {
   return origin + withBase('/' + r.payload)
 }
 
+function mirrorUrl(r) {
+  if (!r.payload) return ''
+  return `https://cdn.jsdelivr.net/gh/crazypig321/FQHouseOH-Resources@main/${r.payload}`
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text)
+  } catch (e) {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    document.body.appendChild(ta)
+    ta.select()
+    document.execCommand('copy')
+    document.body.removeChild(ta)
+  }
+}
+
+async function copyMirrorUrl(r) {
+  await copyText(mirrorUrl(r))
+  const key = keyOf(r)
+  copiedMirrorKey.value = key
+  setTimeout(() => {
+    if (copiedMirrorKey.value === key) copiedMirrorKey.value = ''
+  }, 2500)
+}
+
 function keyOf(r) {
   return `${r.type}/${r.id}`
 }
@@ -127,17 +155,7 @@ async function togglePreview(r) {
 
 async function copyUrl(r) {
   const key = keyOf(r)
-  const url = importUrl(r)
-  try {
-    await navigator.clipboard.writeText(url)
-  } catch (e) {
-    const ta = document.createElement('textarea')
-    ta.value = url
-    document.body.appendChild(ta)
-    ta.select()
-    document.execCommand('copy')
-    document.body.removeChild(ta)
-  }
+  await copyText(importUrl(r))
   copiedKey.value = key
   setTimeout(() => {
     if (copiedKey.value === key) copiedKey.value = ''
@@ -234,6 +252,14 @@ onMounted(async () => {
             >{{ copiedKey === keyOf(r) ? '已复制' : '复制网络导入地址' }}</button>
 
             <button
+              v-if="r.payloadKind === 'json'"
+              class="fq-btn"
+              type="button"
+              title="GitHub Pages 访问较慢时使用 jsDelivr 镜像地址"
+              @click="copyMirrorUrl(r)"
+            >{{ copiedMirrorKey === keyOf(r) ? '已复制镜像地址' : '复制镜像导入地址' }}</button>
+
+            <button
               v-if="canPreview(r)"
               class="fq-btn"
               type="button"
@@ -245,6 +271,13 @@ onMounted(async () => {
             {{ importUrl(r) }}
             <div style="margin-top: 4px">
               导入位置：{{ importHint(r.type) }}
+            </div>
+          </div>
+
+          <div v-if="copiedMirrorKey === keyOf(r)" class="fq-copy-url">
+            {{ mirrorUrl(r) }}
+            <div style="margin-top: 4px">
+              jsDelivr 镜像地址（GitHub Pages 访问较慢时使用），导入位置同上
             </div>
           </div>
 
