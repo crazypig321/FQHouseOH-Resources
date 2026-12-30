@@ -706,6 +706,7 @@ onMounted(() => {
         <div class="fq-field">
           <label class="fq-label" for="fq-id">资源 id *</label>
           <input id="fq-id" v-model="meta.id" class="fq-input" placeholder="如 my-ai-rule（小写字母/数字/连字符）" />
+          <div class="fq-help">资源 id 为资源唯一标识：不同资源请使用不同的 id；如需覆盖更新已有资源，则使用相同 id（并递增版本号）。</div>
         </div>
       </div>
 
