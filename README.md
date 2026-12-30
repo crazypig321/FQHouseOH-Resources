@@ -49,7 +49,7 @@ npm run new -- --type ai-rule --id my-rule --name "我的规则"   # 新建资�
 - **网页投稿（推荐）**：打开站点 `/submit` 页面，填写资源信息与载荷；可选择 **Issue 投稿（无需 Token）** 自动生成 Issue 内容并打开 GitHub 提交，或填写 GitHub Token 自动创建 PR。
 - **GitHub CLI 投稿（无需填 Token）**：安装并登录 `gh`（`gh auth login`）后，在本地运行 `npm run submit`（自动收集 `resources/` 下有改动的资源）或 `npm run submit -- <type>/<id>`，复用 CLI 登录态创建 PR，不改动本地分支。
 - **PR 投稿**：按规范新增 `resources/<type>/<id>/` 目录并在 PR 中说明，CI 自动校验。
-- **Issue 投稿**：通过「资源投稿」Issue 表单提交，维护者据此合并。
+- **Issue 投稿**：通过「资源投稿」Issue 表单或网页投稿的 Issue 模式提交；维护者给 Issue 加 `approved` 标签或评论 `/publish` 后，GitHub Actions 会自动校验并发布到 `resources/`（零服务器、无需 Token）。
 
 详细流程见文档站「投稿指南」，各类资源的格式与 **AI 生成标准**见「资源标准」栏目。
 

@@ -90,6 +90,25 @@ npm run submit -- ai-rule/my-rule
 
 维护者审核后会代为添加目录并合并（Issue 表单提交同样需满足校验规则）。
 
+## 方式二·自动发布：Issue + 维护者标签（推荐，零服务器）
+
+用户仍通过[网页投稿](/submit)的「方式二：Issue 投稿（无需 Token）」提交；如果 Issue 正文包含完整的 `### meta.json` 与 `### 载荷内容` 两段 JSON（网页投稿生成的正文即符合此格式），维护者可让 GitHub Actions 自动完成发布：
+
+- 给 Issue 加上 `approved`（或 `resource-approved`）标签；或
+- 在 Issue 评论中回复 `/publish`（仅仓库 Owner / Member / Collaborator 生效）。
+
+`.github/workflows/issue-publish.yml` 会自动：
+
+1. 解析 Issue 正文中的 `meta.json` 与载荷 JSON；
+2. 按资源规范严格校验（`scripts/publish-issue.mjs`，与本地 `npm run validate` 同一套规则）；
+3. 校验通过后写入 `resources/<type>/<id>/`、提交到 `main`、派发 Pages 部署，随后评论结果、打 `resource-published` 标签并关闭 Issue；
+4. 失败则评论具体错误并打 `needs-fix` 标签，不产生任何提交。
+
+限制：
+- **字体资源**（需二进制文件）与**因超过 65536 字符被精简正文的大载荷**无法自动发布，仍需 PR / `npm run submit`（GitHub CLI）或维护者手动合并；
+- 只有维护者打标签 / 评论 `/publish` 才会触发，外部用户不能直接触发发布；
+- 自动发布直接提交 `main`（不经 PR），所以仅对已审核通过且校验通过的 Issue 使用；如需更稳妥可改为 PR 模式。
+
 ## 投稿要求
 
 | 项目 | 要求 |
