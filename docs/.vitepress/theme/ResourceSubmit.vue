@@ -42,6 +42,9 @@ const payloadText = ref('')
 const payloadFile = ref(null)
 const fontFile = ref(null)
 const fontFileInfo = ref(null)
+const lightBgImg = ref(null)
+const darkBgImg = ref(null)
+const themeBgError = ref('')
 
 const token = ref('')
 const authUser = ref('')
@@ -69,6 +72,9 @@ watch(type, () => {
   result.value = null
   issueContent.value = ''
   issueOpened.value = false
+  lightBgImg.value = null
+  darkBgImg.value = null
+  themeBgError.value = ''
 })
 
 watch(submitMode, () => {
@@ -145,10 +151,49 @@ function buildMeta() {
 }
 
 async function resolvePayloadText() {
-  if (payloadMode.value === 'file' && payloadFile.value) {
-    return await payloadFile.value.text()
+  let text = payloadMode.value === 'file' && payloadFile.value
+    ? await payloadFile.value.text()
+    : payloadText.value
+  if (type.value === 'theme' && (lightBgImg.value || darkBgImg.value) && text && text.trim()) {
+    try {
+      const data = JSON.parse(text.replace(/^\uFEFF/, ''))
+      const themes = data && Array.isArray(data.themes) ? data.themes : null
+      if (themes && themes.length > 0) {
+        if (lightBgImg.value) themes[0].lightBgData = lightBgImg.value.b64
+        if (darkBgImg.value) themes[0].darkBgData = darkBgImg.value.b64
+        text = JSON.stringify(data, null, 2)
+      }
+    } catch (e) {
+      // JSON 错误由后续校验统一提示
+    }
   }
-  return payloadText.value
+  return text
+}
+
+async function readBgImage(file) {
+  if (!file) return null
+  if (!/^image\//.test(file.type)) {
+    themeBgError.value = `「${file.name}」不是图片文件，请选择 jpg / png / webp 等背景图`
+    return null
+  }
+  if (file.size > 16 * 1024 * 1024) {
+    themeBgError.value = `「${file.name}」超过 16MB 上限`
+    return null
+  }
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  return { name: file.name, size: file.size, b64: bytesToBase64(bytes) }
+}
+
+async function onLightBgChange(e) {
+  themeBgError.value = ''
+  const f = e.target.files && e.target.files[0] ? e.target.files[0] : null
+  lightBgImg.value = await readBgImage(f)
+}
+
+async function onDarkBgChange(e) {
+  themeBgError.value = ''
+  const f = e.target.files && e.target.files[0] ? e.target.files[0] : null
+  darkBgImg.value = await readBgImage(f)
 }
 
 async function runValidate() {
@@ -680,6 +725,31 @@ onMounted(() => {
           </div>
           <div v-if="payloadFile" class="fq-help">已选择：{{ payloadFile.name }}（{{ payloadFile.size }} 字节）</div>
         </template>
+      </template>
+
+      <template v-if="type === 'theme'">
+        <h4 class="fq-subtitle">主题背景图（可选，自动合并到第 1 个主题）</h4>
+        <div class="fq-row">
+          <div class="fq-field fq-grow">
+            <label class="fq-label" for="fq-theme-light-bg">浅色模式背景图（lightBgData）</label>
+            <input id="fq-theme-light-bg" class="fq-input" type="file" accept="image/*" @change="onLightBgChange" />
+          </div>
+          <div class="fq-field fq-grow">
+            <label class="fq-label" for="fq-theme-dark-bg">深色模式背景图（darkBgData）</label>
+            <input id="fq-theme-dark-bg" class="fq-input" type="file" accept="image/*" @change="onDarkBgChange" />
+          </div>
+        </div>
+        <div v-if="themeBgError" class="fq-errors"><ul><li>{{ themeBgError }}</li></ul></div>
+        <div v-if="lightBgImg || darkBgImg" class="fq-ok">
+          已选择：
+          <span v-if="lightBgImg">浅色 {{ lightBgImg.name }}（{{ (lightBgImg.size / 1024 / 1024).toFixed(2) }} MB）</span>
+          <span v-if="darkBgImg">深色 {{ darkBgImg.name }}（{{ (darkBgImg.size / 1024 / 1024).toFixed(2) }} MB）</span>
+          ；校验/提交时会自动转 base64 写入第 1 个主题的 lightBgData / darkBgData。
+        </div>
+        <div class="fq-help">
+          不需要让 AI 输出 base64：用 DeepSeek 生成配色与结构后，在这里直接选择背景图片即可；单张图解码后不得超过 16MB，
+          有背景图时对应的 lightBgColor / darkBgColor 会作为兜底色保留。仅合并到第 1 个主题，多主题请分别合并后再提交。
+        </div>
       </template>
 
       <details class="fq-details">

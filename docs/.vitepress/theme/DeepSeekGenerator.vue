@@ -70,6 +70,10 @@ function resetPrompt() {
         提示词末尾的「我的信息如下 / 我的书/场景信息」请替换成真实信息（站点、角色、引擎列表等），也可以按需修改规则要求。
         生成标准与字段限制见对应类型的「资源标准」。
       </p>
+      <p v-if="current.type === 'theme'" class="fq-ok">
+        主题支持背景图：可在提示词末尾填入浅色/深色背景图 base64（对应 lightBgData / darkBgData）；
+        更推荐让 DeepSeek 只生成配色与结构，然后到「网页投稿」选择 theme 后直接上传背景图片，页面会自动转 base64 合并进主题文件。
+      </p>
       <div class="fq-field">
         <label class="fq-label" for="fq-ds-prompt">提示词（可编辑）</label>
         <textarea
