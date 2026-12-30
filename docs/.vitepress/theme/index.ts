@@ -3,6 +3,7 @@ import Layout from './Layout.vue'
 import ResourceCatalog from './ResourceCatalog.vue'
 import ResourceSubmit from './ResourceSubmit.vue'
 import DeepSeekGenerator from './DeepSeekGenerator.vue'
+import DisclaimerModal from './DisclaimerModal.vue'
 import './custom.css'
 
 export default {
@@ -12,5 +13,6 @@ export default {
     app.component('ResourceCatalog', ResourceCatalog)
     app.component('ResourceSubmit', ResourceSubmit)
     app.component('DeepSeekGenerator', DeepSeekGenerator)
+    app.component('DisclaimerModal', DisclaimerModal)
   }
 }

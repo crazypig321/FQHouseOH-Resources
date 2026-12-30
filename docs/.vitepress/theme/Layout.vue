@@ -2,6 +2,7 @@
 import DefaultTheme from 'vitepress/theme'
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vitepress'
+import DisclaimerModal from './DisclaimerModal.vue'
 
 const route = useRoute()
 const wrap = ref(null)
@@ -489,5 +490,6 @@ onUnmounted(() => {
       aria-hidden="true"
     ></div>
     <DefaultTheme.Layout />
+    <DisclaimerModal />
   </div>
 </template>

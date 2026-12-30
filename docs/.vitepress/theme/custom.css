@@ -864,3 +864,94 @@ body {
   gap: 10px;
   margin-top: 14px;
 }
+
+/* 首次访问使用须知与免责声明弹窗 */
+html.fq-modal-open,
+html.fq-modal-open body {
+  overflow: hidden;
+}
+
+.fq-disc-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(5px);
+}
+
+.fq-disc-dialog {
+  width: min(640px, 100%);
+  max-height: 86vh;
+  overflow: auto;
+  padding: 22px 24px;
+  border-radius: 16px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+}
+
+.fq-disc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.fq-disc-head h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--vp-c-text-1);
+  border-top: none;
+  padding-top: 0;
+}
+
+.fq-disc-badge {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+}
+
+.fq-disc-lead,
+.fq-disc-note {
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--vp-c-text-2);
+  margin: 6px 0;
+}
+
+.fq-disc-list {
+  margin: 8px 0 10px;
+  padding-left: 20px;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: var(--vp-c-text-2);
+}
+
+.fq-disc-list li {
+  margin-bottom: 6px;
+}
+
+.fq-disc-list strong {
+  color: var(--vp-c-text-1);
+}
+
+.fq-disc-note a {
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+}
+
+.fq-disc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}

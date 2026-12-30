@@ -71,6 +71,13 @@ export default defineConfig({
       {
         text: '导入到应用',
         link: '/guide/import-to-app'
+      },
+      {
+        text: '关于',
+        items: [
+          { text: '关于本站', link: '/about' },
+          { text: '使用须知与免责声明', link: '/about#disclaimer' }
+        ]
       }
     ],
     sidebar: {
