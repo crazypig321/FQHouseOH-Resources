@@ -1,6 +1,6 @@
 # 快速开始
 
-FQHouseOH 资源站是 **FQHouseOH（番茄之家鸿蒙版）** 的官方资源仓库。所有资源都保存在仓库的 `resources/` 目录下，经过自动校验后随文档站一起发布到 GitHub Pages。
+FQHouseOH 资源站是 **FQHouseOH 鸿蒙版资源仓库**。所有资源都保存在仓库的 `resources/` 目录下，经过自动校验后随文档站一起发布到 GitHub Pages。
 
 ## 我想找资源
 

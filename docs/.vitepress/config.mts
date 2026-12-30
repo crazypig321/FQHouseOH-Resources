@@ -27,7 +27,7 @@ export default defineConfig({
   lang: 'zh-CN',
   title: 'FQHouseOH 资源站',
   description:
-    'FQHouseOH（番茄之家鸿蒙版）资源仓库：Legado 书源、阅读主题、字体、AI 规则、TTS 引擎、分角色朗读方案、正文替换规则，附带 AI 生成标准。',
+    'FQHouseOH 鸿蒙版资源仓库：Legado 书源、阅读主题、字体、AI 规则、TTS 引擎、分角色朗读方案、正文替换规则，附带 AI 生成标准。',
   base,
   lastUpdated: false,
   head: [

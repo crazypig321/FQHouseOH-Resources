@@ -1,6 +1,6 @@
 # FQHouseOH-Resources
 
-**FQHouseOH（番茄之家鸿蒙版）** 的官方资源仓库与文档站，基于 [VitePress](https://vitepress.dev/) 构建并部署到 GitHub Pages。
+**FQHouseOH 鸿蒙版资源仓库**，基于 [VitePress](https://vitepress.dev/) 构建并部署到 GitHub Pages。
 
 ## 收录资源
 
