@@ -1,8 +1,0 @@
-{
-  "kind": "recognize",
-  "name": "E2E 规则",
-  "prompt": "引号外一律判为旁白。",
-  "roles": [],
-  "exclude": [],
-  "genderVoices": []
-}
