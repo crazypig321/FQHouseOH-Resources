@@ -32,10 +32,11 @@ export default defineConfig({
   lastUpdated: false,
   head: [
     ['meta', { name: 'theme-color', content: '#e0652b' }],
-    ['link', { rel: 'icon', href: `${base}favicon.svg` }]
+    ['link', { rel: 'icon', type: 'image/png', href: `${base}app-icon.png` }],
+    ['link', { rel: 'apple-touch-icon', href: `${base}app-icon.png` }]
   ],
   themeConfig: {
-    logo: '/logo.svg',
+    logo: '/app-icon.png',
     nav: [
       { text: '首页', link: '/' },
       {

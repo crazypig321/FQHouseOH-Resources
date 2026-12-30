@@ -448,3 +448,269 @@
   color: var(--vp-c-brand-1);
   font-weight: 600;
 }
+
+/* ===================== 视觉特效 ===================== */
+html {
+  scroll-behavior: smooth;
+}
+
+.fq-page-wrap {
+  position: relative;
+}
+
+.fq-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 200;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #f97316, #fbbf24 45%, #fb7185);
+  box-shadow: 0 0 12px rgba(249, 115, 22, 0.6);
+  transition: opacity 0.3s ease;
+  will-change: transform;
+}
+
+@keyframes fqPageIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.fq-route-enter .VPContent {
+  animation: fqPageIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 首页 Hero */
+.VPHome .VPHero {
+  position: relative;
+  isolation: isolate;
+}
+
+.VPHome .VPHero::before,
+.VPHome .VPHero::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.VPHome .VPHero::before {
+  width: 460px;
+  height: 460px;
+  top: -140px;
+  left: -120px;
+  background: radial-gradient(circle at 30% 30%, #fb923c, transparent 68%);
+  animation: fqBlobA 14s ease-in-out infinite alternate;
+}
+
+.VPHome .VPHero::after {
+  width: 520px;
+  height: 520px;
+  right: -160px;
+  bottom: -220px;
+  background: radial-gradient(circle at 60% 40%, #fbbf24, transparent 68%);
+  animation: fqBlobB 18s ease-in-out infinite alternate;
+}
+
+.dark .VPHome .VPHero::before { opacity: 0.33; }
+.dark .VPHome .VPHero::after { opacity: 0.3; }
+
+@keyframes fqBlobA {
+  to { transform: translate3d(70px, 50px, 0) scale(1.12); }
+}
+
+@keyframes fqBlobB {
+  to { transform: translate3d(-60px, -40px, 0) scale(1.08); }
+}
+
+.VPHero .heading .name .clip,
+.VPHero .heading .text .clip {
+  background: linear-gradient(100deg, #ea580c 0%, #f97316 32%, #fbbf24 56%, #fb7185 78%, #f97316 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: fqGradientShift 9s linear infinite;
+}
+
+.dark .VPHero .heading .name .clip,
+.dark .VPHero .heading .text .clip {
+  filter: drop-shadow(0 0 22px rgba(251, 146, 60, 0.25));
+}
+
+@keyframes fqGradientShift {
+  to { background-position: 220% center; }
+}
+
+.VPHero .tagline {
+  color: var(--vp-c-text-2);
+}
+
+.VPHero .actions .VPButton {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.VPHero .actions .VPButton:hover {
+  transform: translateY(-2px);
+}
+
+.VPHero .actions .VPButton.brand {
+  background: linear-gradient(135deg, #f97316, #fb923c 55%, #fbbf24);
+  border-color: transparent;
+  box-shadow: 0 8px 26px rgba(249, 115, 22, 0.35);
+}
+
+.VPHero .actions .VPButton.brand:hover {
+  box-shadow: 0 12px 34px rgba(249, 115, 22, 0.48);
+}
+
+.VPHero .image-container {
+  animation: fqFloat 6.5s ease-in-out infinite;
+}
+
+.VPHero .image-bg {
+  background: radial-gradient(circle at 50% 45%, rgba(249, 115, 22, 0.55), rgba(251, 191, 36, 0.25) 45%, transparent 70%) !important;
+  filter: blur(38px);
+  opacity: 0.85 !important;
+  animation: fqPulse 5s ease-in-out infinite;
+}
+
+.VPHero .image-src {
+  border-radius: 48px;
+  filter: drop-shadow(0 24px 46px rgba(15, 23, 42, 0.28));
+  max-width: 300px;
+  height: auto;
+}
+
+@keyframes fqFloat {
+  0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+  50% { transform: translateY(-14px) rotate(1.2deg); }
+}
+
+@keyframes fqPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.7; }
+  50% { transform: scale(1.08); opacity: 0.95; }
+}
+
+/* 卡片 / 面板：悬浮 + 光标聚光 */
+.VPFeature,
+.fq-card,
+.fq-panel {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.VPFeature::before,
+.fq-card::before,
+.fq-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(420px circle at var(--fq-mx, 50%) var(--fq-my, 0%), rgba(249, 115, 22, 0.16), transparent 62%);
+}
+
+.VPFeature:hover::before,
+.fq-card:hover::before,
+.fq-panel:hover::before {
+  opacity: 1;
+}
+
+.VPFeature > *,
+.fq-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.VPFeature:hover,
+.fq-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--vp-c-brand-2);
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12);
+}
+
+.dark .VPFeature:hover,
+.dark .fq-card:hover {
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+}
+
+.fq-card .fq-card-title {
+  transition: color 0.25s ease;
+}
+
+.fq-card:hover .fq-card-title {
+  color: var(--vp-c-brand-1);
+}
+
+/* 滚动显现 */
+.fq-fx .fq-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--fq-delay, 0ms);
+}
+
+.fq-fx .fq-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.fq-fx .fq-card.fq-reveal.is-in:hover {
+  transform: translateY(-4px);
+}
+
+.fq-fx .VPFeature.fq-reveal.is-in:hover {
+  transform: translateY(-4px);
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #fb923c, #f97316);
+  border-radius: 999px;
+  border: 2px solid var(--vp-c-bg);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #ea580c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  .fq-fx .fq-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .VPHero .image-container,
+  .VPHero .image-bg,
+  .VPHome .VPHero::before,
+  .VPHome .VPHero::after,
+  .VPHero .heading .name .clip,
+  .VPHero .heading .text .clip {
+    animation: none !important;
+  }
+
+  .fq-route-enter .VPContent {
+    animation: none !important;
+  }
+}

@@ -5,6 +5,9 @@ hero:
   name: FQHouseOH 资源站
   text: 鸿蒙版资源仓库
   tagline: 书源 · 阅读主题 · 字体 · AI 规则 · TTS 引擎 · 分角色朗读方案 · 正文替换规则
+  image:
+    src: /app-icon.png
+    alt: FQHouseOH 鸿蒙版资源仓库
   actions:
     - theme: brand
       text: 浏览资源库
