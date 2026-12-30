@@ -38,6 +38,10 @@ npm run validate     # 只做资源校验（CI 与 PR 使用）
 npm run new -- --type ai-rule --id my-rule --name "我的规则"   # 新建资源目录脚手架
 ```
 
+## AI 生成
+
+文档站「DeepSeek 生成」页面提供各类型内置提示词，可一键复制并打开 DeepSeek 网页版（因对方禁止 iframe 嵌入，采用新标签页打开），生成结果可回「网页投稿」页校验并提交 Issue / PR。
+
 ## 投稿方式
 
 本站只做静态托管，没有自建后端。投稿走 GitHub：

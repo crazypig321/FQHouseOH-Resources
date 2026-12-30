@@ -16,7 +16,10 @@ hero:
       text: 资源标准与 AI 生成指南
       link: /standards/
     - theme: alt
-      text: 网页投稿（自动提 PR）
+      text: DeepSeek 生成资源
+      link: /generate
+    - theme: alt
+      text: 网页投稿
       link: /submit
 
 features:

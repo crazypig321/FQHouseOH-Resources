@@ -2,6 +2,7 @@ import DefaultTheme from 'vitepress/theme'
 import Layout from './Layout.vue'
 import ResourceCatalog from './ResourceCatalog.vue'
 import ResourceSubmit from './ResourceSubmit.vue'
+import DeepSeekGenerator from './DeepSeekGenerator.vue'
 import './custom.css'
 
 export default {
@@ -10,5 +11,6 @@ export default {
   enhanceApp({ app }: { app: { component: (name: string, comp: unknown) => void } }) {
     app.component('ResourceCatalog', ResourceCatalog)
     app.component('ResourceSubmit', ResourceSubmit)
+    app.component('DeepSeekGenerator', DeepSeekGenerator)
   }
 }

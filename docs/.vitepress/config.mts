@@ -65,6 +65,7 @@ export default defineConfig({
           ...standardTypes.map((t) => ({ text: t.label, link: `/standards/${t.key}` }))
         ]
       },
+      { text: 'DeepSeek 生成', link: '/generate' },
       { text: '网页投稿', link: '/submit' },
       { text: '投稿指南', link: '/guide/submitting' },
       {
@@ -78,6 +79,7 @@ export default defineConfig({
           text: '使用与投稿',
           items: [
             { text: '快速开始', link: '/guide/' },
+            { text: 'DeepSeek 生成资源', link: '/generate' },
             { text: '资源包规范', link: '/guide/package-format' },
             { text: '投稿流程（PR / Issue）', link: '/guide/submitting' },
             { text: '导入到 FQHouseOH', link: '/guide/import-to-app' }
