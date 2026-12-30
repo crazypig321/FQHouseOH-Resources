@@ -16,6 +16,31 @@
 
 > Token 只保存在当前浏览器会话（sessionStorage），仅用于直接请求 `api.github.com`，不会写到任何其他服务器，也不会进入仓库；不用时可在 GitHub 撤销。
 
+## 方式零·命令行：GitHub CLI 投稿（不想在网页填 Token 时）
+
+如果你已安装 [GitHub CLI](https://cli.github.com/)（`gh`）并用 `gh auth login` 登录，可以不填任何 Token，直接在本地终端提交：
+
+```bash
+# 首次准备（只需一次）
+winget install --id GitHub.cli -e
+gh auth login
+
+# 新建/修改资源后（例如 resources/ai-rule/my-rule）
+npm install
+npm run new -- --type ai-rule --id my-rule --name "我的规则" --author "crazypig321"
+npm run validate
+npm run submit                    # 自动收集 resources/ 下有改动的资源并创建 PR
+# 或显式指定：
+npm run submit -- ai-rule/my-rule
+# 或：npm run submit -- --type ai-rule --id my-rule
+```
+
+脚本会复用 `gh` 的登录态直接调用 GitHub API（与网页投稿相同的流程：校验 → 建分支 → 提交文件 → 创建 PR），
+**无需在网页或命令行里再粘贴 Token**，也不会改动你本地的 Git 分支/提交历史。
+提交成功后会输出 PR 链接，GitHub Actions 自动校验，审核合并后资源上线。
+
+> 可选参数：`--repo owner/repo` 指定上游或 Fork 仓库；目标仓库默认取 `git remote origin` 对应的 GitHub 仓库。
+
 ## 方式一：Pull Request 投稿（推荐）
 
 1. Fork 本仓库并克隆到本地（或在 GitHub 网页端操作）。

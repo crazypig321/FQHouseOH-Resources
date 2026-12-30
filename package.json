@@ -10,7 +10,8 @@
     "preview": "vitepress preview docs",
     "validate": "node scripts/validate-resources.mjs",
     "sync": "node scripts/sync-resources.mjs",
-    "new": "node scripts/new-resource.mjs"
+    "new": "node scripts/new-resource.mjs",
+    "submit": "node scripts/submit-resource.mjs"
   },
   "devDependencies": {
     "ajv": "^8.17.1",
