@@ -15,6 +15,16 @@ const copiedKey = ref('')
 const copiedMirrorKey = ref('')
 const previews = ref({})
 const previewLoading = ref('')
+const themePreview = ref(null)
+const themePreviewTheme = computed(() => {
+  if (!themePreview.value) return null
+  const themes = themePreview.value.data && themePreview.value.data.themes
+  if (!Array.isArray(themes)) return null
+  return themes[themePreview.value.themeIndex] || themes[0] || null
+})
+const themePreviewLoading = ref('')
+const themePreviewError = ref('')
+const themeDataCache = {}
 
 const typeMap = computed(() => {
   const map = {}
@@ -153,6 +163,159 @@ async function togglePreview(r) {
   }
 }
 
+async function openThemePreview(r) {
+  const key = keyOf(r)
+  themePreviewError.value = ''
+  let data = themeDataCache[key]
+  if (!data) {
+    themePreviewLoading.value = key
+    try {
+      const res = await fetch(payloadHref(r))
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      data = await res.json()
+      themeDataCache[key] = data
+    } catch (e) {
+      themePreviewError.value = `主题预览加载失败：${e.message || e}`
+      return
+    } finally {
+      themePreviewLoading.value = ''
+    }
+  }
+  if (!data || !Array.isArray(data.themes) || data.themes.length === 0) {
+    themePreviewError.value = '主题文件中没有可预览的主题'
+    return
+  }
+  themePreview.value = { r, data, themeIndex: 0 }
+}
+
+function closeThemePreview() {
+  themePreview.value = null
+}
+
+function parseThemeColor(hex) {
+  if (typeof hex !== 'string') return null
+  const h = hex.trim()
+  if (/^#[0-9a-fA-F]{6}$/.test(h)) {
+    return {
+      r: parseInt(h.slice(1, 3), 16),
+      g: parseInt(h.slice(3, 5), 16),
+      b: parseInt(h.slice(5, 7), 16),
+      a: 1
+    }
+  }
+  if (/^#[0-9a-fA-F]{8}$/.test(h)) {
+    return {
+      r: parseInt(h.slice(3, 5), 16),
+      g: parseInt(h.slice(5, 7), 16),
+      b: parseInt(h.slice(7, 9), 16),
+      a: parseInt(h.slice(1, 3), 16) / 255
+    }
+  }
+  return null
+}
+
+function colorWithAlpha(hex, fallbackAlpha, fallback) {
+  const c = parseThemeColor(hex)
+  if (!c) return fallback
+  return `rgba(${c.r}, ${c.g}, ${c.b}, ${c.a === 1 ? fallbackAlpha : c.a})`
+}
+
+function colorSolid(hex, fallback) {
+  const c = parseThemeColor(hex)
+  if (!c) return fallback
+  return `rgba(${c.r}, ${c.g}, ${c.b}, ${c.a})`
+}
+
+function detectImageMime(b64) {
+  if (typeof b64 !== 'string' || !b64) return 'image/png'
+  if (b64.startsWith('/9j/')) return 'image/jpeg'
+  if (b64.startsWith('iVBOR')) return 'image/png'
+  if (b64.startsWith('UklGR')) return 'image/webp'
+  if (b64.startsWith('R0lGOD')) return 'image/gif'
+  return 'image/png'
+}
+
+function themeFontFamily(theme, mode) {
+  const idx = theme[`${mode}FontIndex`]
+  if (idx === 4 && theme[`${mode}SystemFontFamily`]) return `"${theme[`${mode}SystemFontFamily`]}", serif`
+  if (idx === 1) return '"Songti SC", "SimSun", serif'
+  if (idx === 2) return '"Heiti SC", "SimHei", sans-serif'
+  return 'inherit'
+}
+
+function themePreviewStyle(theme, mode) {
+  if (!theme) return {}
+  const bgColor = theme[`${mode}BgColor`] || (mode === 'light' ? '#FFFFFF' : '#121212')
+  const fontColor = theme[`${mode}FontColor`] || (mode === 'light' ? '#1F2329' : '#9AA0A6')
+  const fontSize = theme[`${mode}FontSize`] || 16
+  const lineHeight = theme[`${mode}LineHeight`] || 1.85
+  const style = {
+    backgroundColor: bgColor,
+    color: fontColor,
+    fontSize: `${fontSize}px`,
+    lineHeight: String(lineHeight),
+    fontFamily: themeFontFamily(theme, mode)
+  }
+  const bgData = theme[`${mode}BgData`]
+  if (typeof bgData === 'string' && bgData.length > 0) {
+    style.backgroundImage = `url("data:${detectImageMime(bgData)};base64,${bgData}")`
+    style.backgroundSize = 'cover'
+    style.backgroundPosition = 'center'
+  }
+  return style
+}
+
+function themeDialogueStyle(theme, mode) {
+  if (!theme) return {}
+  const dlg = theme[`${mode}Dialogue`]
+  if (!dlg || dlg.override !== true) {
+    return { background: 'rgba(249, 115, 22, 0.16)', borderRadius: '6px', padding: '1px 4px' }
+  }
+  const style = {}
+  const color = dlg.color
+  if (dlg.bgOn) {
+    style.background = colorWithAlpha(color, 0.24, 'rgba(249, 115, 22, 0.2)')
+    style.borderRadius = '6px'
+    style.padding = '1px 4px'
+  }
+  if (dlg.fontColorOn) style.color = colorSolid(color, 'inherit')
+  if (dlg.underlineOn) {
+    const styles = ['solid', 'double', 'dotted', 'dashed', 'wavy']
+    style.textDecorationLine = 'underline'
+    style.textDecorationStyle = styles[dlg.underlineStyle || 0] || 'solid'
+    style.textDecorationColor = colorSolid(color, 'currentColor')
+    style.textUnderlineOffset = '4px'
+    style.textDecorationThickness = '2px'
+  }
+  return style
+}
+
+function themeFontSummary(theme, mode) {
+  if (!theme) return ''
+  const idx = theme[`${mode}FontIndex`]
+  const names = {
+    '-1': '跟随全局',
+    '0': '系统默认',
+    '1': '书宋',
+    '2': '黑体',
+    '4': theme[`${mode}SystemFontFamily`] || '系统字体'
+  }
+  const fi = idx === undefined ? '跟随全局' : (names[String(idx)] || '跟随全局')
+  const fs = theme[`${mode}FontSize`] || 0
+  const lh = theme[`${mode}LineHeight`] || 0
+  return `字号 ${fs > 0 ? fs + 'px' : '跟随全局'} · 行距 ${lh > 0 ? lh : '跟随全局'} · 字体 ${fi}`
+}
+
+function themeDlgSummary(theme, mode) {
+  const dlg = theme && theme[`${mode}Dialogue`]
+  if (!dlg || dlg.override !== true) return '对话高亮：跟随全局'
+  const parts = []
+  if (dlg.bgOn) parts.push('底色')
+  if (dlg.underlineOn) parts.push('下划线')
+  if (dlg.fontColorOn) parts.push('字色')
+  return `对话高亮：${parts.join(' + ') || '覆盖'}`
+}
+
 async function copyUrl(r) {
   const key = keyOf(r)
   await copyText(importUrl(r))
@@ -204,6 +367,8 @@ onMounted(async () => {
           aria-label="搜索资源"
         />
       </div>
+
+      <div v-if="themePreviewError" class="fq-errors">{{ themePreviewError }}</div>
 
       <div v-if="filtered.length === 0" class="fq-empty">
         暂无匹配资源。欢迎按「投稿指南」提交 PR 或 Issue 投稿。
@@ -260,6 +425,14 @@ onMounted(async () => {
             >{{ copiedMirrorKey === keyOf(r) ? '已复制镜像地址' : '复制镜像导入地址' }}</button>
 
             <button
+              v-if="r.type === 'theme'"
+              class="fq-btn is-primary"
+              type="button"
+              :disabled="themePreviewLoading === keyOf(r)"
+              @click="openThemePreview(r)"
+            >{{ themePreviewLoading === keyOf(r) ? '加载预览…' : '预览效果' }}</button>
+
+            <button
               v-if="canPreview(r)"
               class="fq-btn"
               type="button"
@@ -294,4 +467,58 @@ onMounted(async () => {
     </template>
     <div v-else class="fq-empty">正在加载资源目录…</div>
   </div>
+
+  <Teleport to="body">
+    <div v-if="themePreview" class="fq-theme-modal" @click.self="closeThemePreview">
+      <div class="fq-theme-dialog" role="dialog" aria-modal="true" aria-label="主题效果预览">
+        <div class="fq-theme-head">
+          <div class="fq-theme-title">
+            <strong>{{ themePreview.r.name }}</strong>
+            <span class="fq-help">{{ themePreview.r.author }} · v{{ themePreview.r.version }} · {{ themePreview.r.license }}</span>
+          </div>
+          <button class="fq-btn" type="button" @click="closeThemePreview">关闭</button>
+        </div>
+
+        <div v-if="themePreview.data.themes.length > 1" class="fq-theme-tabs">
+          <button
+            v-for="(t, i) in themePreview.data.themes"
+            :key="i"
+            class="fq-chip"
+            :class="{ 'is-active': themePreview.themeIndex === i }"
+            type="button"
+            @click="themePreview.themeIndex = i"
+          >{{ t.name || `主题 ${i + 1}` }}</button>
+        </div>
+
+        <div class="fq-theme-modes">
+          <div v-for="mode in ['light', 'dark']" :key="mode" class="fq-theme-mode">
+            <div class="fq-theme-preview" :style="themePreviewStyle(themePreviewTheme, mode)">
+              <div class="fq-theme-sample">
+                <p>暮色漫过窗棂，屋里只剩下炭火偶尔爆开的轻响。</p>
+                <p><span :style="themeDialogueStyle(themePreviewTheme, mode)">“你终于肯来了。”他放下手中的茶盏，语气听不出喜怒。</span></p>
+                <p>她站在门口，指尖微微发凉，半晌才轻声应了一句，屋里重新安静下来。</p>
+              </div>
+            </div>
+            <div class="fq-theme-caption">
+              <strong>{{ mode === 'light' ? '浅色模式' : '深色模式' }}</strong>
+              <span>{{ themeFontSummary(themePreviewTheme, mode) }}</span>
+              <span>{{ themeDlgSummary(themePreviewTheme, mode) }}</span>
+              <span v-if="themePreviewTheme && themePreviewTheme[mode + 'BgData']">已内嵌背景图</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fq-theme-foot">
+          <a
+            class="fq-btn is-primary"
+            :href="payloadHref(themePreview.r)"
+            :download="themePreview.r.payloadFile"
+            target="_blank"
+            rel="noreferrer"
+          >下载主题文件（.fqtheme）</a>
+          <span class="fq-help">样式为近似预览，实际效果以 FQHouseOH 阅读页为准；配色、字号行距、对话高亮与背景图均取自主题文件。</span>
+        </div>
+      </div>
+    </div>
+  </Teleport>
 </template>
