@@ -80,6 +80,14 @@ export default defineConfig({
             { text: '总则与通用提示词', link: '/standards/' },
             ...standardTypes.map((t) => ({ text: t.label, link: `/standards/${t.key}` }))
           ]
+        },
+        {
+          text: '参考文档（来自 FQHouseOH_TTS）',
+          items: [
+            { text: 'Legado 书源适配规则', link: '/standards/legado-adaptation' },
+            { text: 'AI 识别规则生成指南（原文）', link: '/standards/ai-recognize-guide' },
+            { text: 'AI 音色分配规则生成指南（原文）', link: '/standards/ai-assign-guide' }
+          ]
         }
       ],
       '/resources/': [

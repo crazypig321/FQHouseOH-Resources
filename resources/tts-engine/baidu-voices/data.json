@@ -1,0 +1,46 @@
+[
+  {
+    "name": "百度-度小美",
+    "url": "https://tts.baidu.com/text2audio",
+    "method": "POST",
+    "contentType": "application/x-www-form-urlencoded",
+    "body": "tex={{speakTextUriTwice}}&spd={{speedScaled:0:15:5}}&per=0&cuid=baidu_speech_demo&idx=1&cod=2&lan=zh&ctp=1&pdt=301&vol=12&aue=6&pit=5&_res_tag_=audio",
+    "headers": {},
+    "format": "wav",
+    "maxChars": 280,
+    "enabled": true
+  },
+  {
+    "name": "百度-度博文",
+    "url": "https://tts.baidu.com/text2audio",
+    "method": "POST",
+    "contentType": "application/x-www-form-urlencoded",
+    "body": "tex={{speakTextUriTwice}}&spd={{speedScaled:0:15:5}}&per=106&cuid=baidu_speech_demo&idx=1&cod=2&lan=zh&ctp=1&pdt=301&vol=12&aue=6&pit=5&_res_tag_=audio",
+    "headers": {},
+    "format": "wav",
+    "maxChars": 280,
+    "enabled": true
+  },
+  {
+    "name": "百度-度小鹿",
+    "url": "https://tts.baidu.com/text2audio",
+    "method": "POST",
+    "contentType": "application/x-www-form-urlencoded",
+    "body": "tex={{speakTextUriTwice}}&spd={{speedScaled:0:15:5}}&per=4100&cuid=baidu_speech_demo&idx=1&cod=2&lan=zh&ctp=1&pdt=301&vol=12&aue=6&pit=5&_res_tag_=audio",
+    "headers": {},
+    "format": "wav",
+    "maxChars": 280,
+    "enabled": true
+  },
+  {
+    "name": "百度-度博文(情感)",
+    "url": "https://tts.baidu.com/text2audio",
+    "method": "POST",
+    "contentType": "application/x-www-form-urlencoded",
+    "body": "tex={{speakTextUriTwice}}&spd={{speedScaled:0:15:5}}&per=4106&cuid=baidu_speech_demo&idx=1&cod=2&lan=zh&ctp=1&pdt=301&vol=12&aue=6&pit=5&_res_tag_=audio",
+    "headers": {},
+    "format": "wav",
+    "maxChars": 280,
+    "enabled": true
+  }
+]

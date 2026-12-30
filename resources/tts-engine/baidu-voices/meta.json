@@ -1,0 +1,12 @@
+{
+  "schema": "fqhouse-resource@1",
+  "type": "tts-engine",
+  "id": "baidu-voices",
+  "name": "百度在线朗读引擎（4 音色）",
+  "version": "1.0.0",
+  "description": "百度在线 TTS 引擎配置，含度小美、度博文、度小鹿、度博文(情感) 4 个音色，无需密钥，返回 wav 音频。",
+  "author": "FQHouseOH_TTS",
+  "tags": ["TTS", "百度", "在线朗读", "中文"],
+  "license": "MIT",
+  "updatedAt": "2026-12-30"
+}

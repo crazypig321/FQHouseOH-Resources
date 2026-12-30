@@ -1,0 +1,12 @@
+{
+  "schema": "fqhouse-resource@1",
+  "type": "replace-rule",
+  "id": "oh-compatible",
+  "name": "FQHouseOH 正文替换规则（OH 兼容）",
+  "version": "1.0.0",
+  "description": "FQHouseOH_TTS 提供的 50 条正文清洗规则：清理章节末尾求票/广告尾巴、全角数字转半角、标点规整、零宽字符去除等。",
+  "author": "FQHouseOH_TTS",
+  "tags": ["正文替换", "正则", "排版", "通用"],
+  "license": "MIT",
+  "updatedAt": "2026-12-30"
+}
