@@ -2,13 +2,13 @@
   "schema": "fqhouse-resource@1",
   "type": "ai-rule",
   "id": "my-ai-rule",
-  "name": "通用说话人识别规则",
+  "name": "通用分角色音色分配",
   "version": "1.0.0",
-  "description": "通用说话人AI识别规则",
+  "description": "通用分角色音色AI分配",
   "author": "crazypig321",
   "tags": [
     "AI规则",
-    "识别规则"
+    "AI音色分配规则"
   ],
   "license": "MIT",
   "updatedAt": "2026-12-31",
