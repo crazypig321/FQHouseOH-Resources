@@ -1,0 +1,9 @@
+{
+  "_readme": "内置后端 Edge 引擎配置模板：fqbackend:// 地址经应用内置 Rust 核心请求 /api/v1/tts/edge，无需密钥。占位符 {{speakText}} 为朗读文本，{{speedRate}} 为语速倍率。",
+  "name": "Edge 晓晓",
+  "url": "fqbackend:///api/v1/tts/edge?voice=zh-CN-XiaoxiaoNeural&rate={{speedRate}}&text={{speakText}}",
+  "method": "GET",
+  "format": "mp3",
+  "maxChars": 500,
+  "enabled": true
+}

@@ -1,0 +1,10 @@
+import DefaultTheme from 'vitepress/theme'
+import ResourceCatalog from './ResourceCatalog.vue'
+import './custom.css'
+
+export default {
+  extends: DefaultTheme,
+  enhanceApp({ app }: { app: { component: (name: string, comp: unknown) => void } }) {
+    app.component('ResourceCatalog', ResourceCatalog)
+  }
+}

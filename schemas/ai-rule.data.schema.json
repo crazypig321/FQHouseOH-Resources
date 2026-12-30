@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ai-rule.data.schema.json",
+  "title": "AI 规则载荷（data.json，识别规则 + 音色分配规则）",
+  "oneOf": [
+    { "$ref": "#/definitions/rule" },
+    {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": { "$ref": "#/definitions/rule" }
+    },
+    {
+      "type": "object",
+      "required": ["rules"],
+      "additionalProperties": false,
+      "properties": {
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": { "$ref": "#/definitions/rule" }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "role": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "aliases": {
+          "type": "array",
+          "maxItems": 12,
+          "items": { "type": "string", "minLength": 1, "maxLength": 24 }
+        },
+        "gender": { "enum": ["male", "female", "男", "女", ""] },
+        "voice": { "type": "string", "maxLength": 80 }
+      }
+    },
+    "genderVoice": {
+      "type": "object",
+      "required": ["gender"],
+      "additionalProperties": false,
+      "properties": {
+        "gender": { "enum": ["male", "female", "男", "女"] },
+        "voices": {
+          "type": "array",
+          "maxItems": 30,
+          "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "maxLength": 80 },
+        "kind": { "enum": ["recognize", "assign", "识别", "分配", "assignment"] },
+        "name": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 200 },
+        "prompt": { "type": "string", "maxLength": 4000 },
+        "roles": {
+          "type": "array",
+          "maxItems": 40,
+          "items": { "$ref": "#/definitions/role" }
+        },
+        "exclude": {
+          "type": "array",
+          "maxItems": 40,
+          "items": { "type": "string", "minLength": 1, "maxLength": 24 }
+        },
+        "genderVoices": {
+          "type": "array",
+          "maxItems": 2,
+          "items": { "$ref": "#/definitions/genderVoice" }
+        },
+        "source": { "enum": ["json", "text"] }
+      }
+    }
+  }
+}

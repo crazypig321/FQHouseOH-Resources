@@ -1,0 +1,12 @@
+{
+  "schema": "fqhouse-resource@1",
+  "type": "replace-rule",
+  "id": "clean-ads",
+  "name": "常见广告行清理",
+  "version": "1.0.0",
+  "description": "清理正文中常见的“本站/一秒记住/手机版阅读网址/求收藏月票”等广告与站点水印行，并规整多余空格。",
+  "author": "FQHouseOH",
+  "tags": ["正文替换", "正则", "去广告", "通用"],
+  "license": "MIT",
+  "updatedAt": "2026-12-30"
+}

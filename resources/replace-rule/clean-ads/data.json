@@ -1,0 +1,38 @@
+[
+  {
+    "id": "rr-clean-ads-url-line",
+    "pattern": "(?:一秒记住|请记住本站|手机版阅读网址|最新章节请访问|本章未完)[^\\n]{0,80}",
+    "replacement": "",
+    "isRegex": true,
+    "enabled": true,
+    "bookId": "",
+    "createdAt": 1767052800000
+  },
+  {
+    "id": "rr-clean-ads-site-line",
+    "pattern": "\\n?[（(]?\\s*(?:本站(?:域名)?|看书网|小说网)[^\\n]{0,40}?(?:收藏|推荐|阅读|更新)[^\\n]{0,40}[)）]?\\n?",
+    "replacement": "\n",
+    "isRegex": true,
+    "enabled": true,
+    "bookId": "",
+    "createdAt": 1767052800000
+  },
+  {
+    "id": "rr-clean-ads-ask-ticket",
+    "pattern": "（(?:求月票|求推荐票|求收藏|加更说明)[^）]*）",
+    "replacement": "",
+    "isRegex": true,
+    "enabled": true,
+    "bookId": "",
+    "createdAt": 1767052800000
+  },
+  {
+    "id": "rr-clean-ads-extra-spaces",
+    "pattern": "[ \\t\\u3000]{2,}",
+    "replacement": " ",
+    "isRegex": true,
+    "enabled": true,
+    "bookId": "",
+    "createdAt": 1767052800000
+  }
+]

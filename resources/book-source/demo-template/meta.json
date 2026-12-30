@@ -1,0 +1,12 @@
+{
+  "schema": "fqhouse-resource@1",
+  "type": "book-source",
+  "id": "demo-template",
+  "name": "Legado 书源模板（示例）",
+  "version": "1.0.0",
+  "description": "Legado 书源 JSON 的填空模板，演示必填字段与规则结构；实际站点地址与解析规则请自行替换后再投稿。",
+  "author": "FQHouseOH",
+  "tags": ["书源", "模板", "Legado"],
+  "license": "MIT",
+  "updatedAt": "2026-12-30"
+}

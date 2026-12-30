@@ -1,0 +1,12 @@
+{
+  "schema": "fqhouse-resource@1",
+  "type": "voice-cast",
+  "id": "classic-duo",
+  "name": "通用男女双人朗读方案",
+  "version": "1.0.0",
+  "description": "旁白用 Edge 晓晓，男主用云希、女主用晓伊，未指定角色从内置 Edge 音色池就近匹配。",
+  "author": "FQHouseOH",
+  "tags": ["分角色朗读", "音色方案", "Edge"],
+  "license": "MIT",
+  "updatedAt": "2026-12-30"
+}

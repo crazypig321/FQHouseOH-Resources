@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "voice-cast.data.schema.json",
+  "title": "分角色朗读方案载荷（data.json，.fqvoice.json 格式）",
+  "type": "object",
+  "required": ["s", "v"],
+  "additionalProperties": false,
+  "properties": {
+    "s": { "const": "voiceCast" },
+    "v": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": { "$ref": "#/definitions/cast" }
+    },
+    "e": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/definitions/engine" }
+    }
+  },
+  "definitions": {
+    "engine": {
+      "type": "object",
+      "required": ["id", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "name": { "type": "string", "maxLength": 80 },
+        "url": { "type": "string", "maxLength": 2000, "pattern": "^(https?://|fqbackend://)" },
+        "method": { "enum": ["GET", "POST"] },
+        "contentType": { "type": "string", "maxLength": 100 },
+        "body": { "type": "string", "maxLength": 8000 },
+        "headers": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "maxLength": 1000 }
+        },
+        "format": { "enum": ["auto", "mp3", "wav"] },
+        "maxChars": { "type": "integer", "minimum": 50, "maximum": 1000 },
+        "enabled": { "type": "boolean" },
+        "token": {
+          "type": "object",
+          "required": ["header"],
+          "additionalProperties": false,
+          "properties": {
+            "header": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "label": { "type": "string", "maxLength": 256 }
+          }
+        },
+        "tokenHeader": { "type": "string", "maxLength": 256 },
+        "tokenLabel": { "type": "string", "maxLength": 256 },
+        "tokenValue": { "const": "" },
+        "styles": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": ["value"],
+            "additionalProperties": false,
+            "properties": {
+              "value": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "label": { "type": "string", "maxLength": 64 }
+            }
+          }
+        },
+        "styleValue": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "role": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "engineId": { "type": "string", "maxLength": 256 },
+        "gender": { "enum": ["male", "female", ""] },
+        "manual": { "type": "boolean" }
+      }
+    },
+    "poolItem": {
+      "type": "object",
+      "required": ["engineId"],
+      "additionalProperties": false,
+      "properties": {
+        "engineId": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "gender": { "enum": ["male", "female", ""] },
+        "reservedBy": { "type": "string", "maxLength": 256 }
+      }
+    },
+    "cast": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "narratorEngineId": { "type": "string", "maxLength": 256 },
+        "roles": {
+          "type": "array",
+          "maxItems": 12,
+          "items": { "$ref": "#/definitions/role" }
+        },
+        "pool": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "#/definitions/poolItem" }
+        }
+      }
+    }
+  }
+}

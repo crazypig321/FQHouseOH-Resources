@@ -1,0 +1,69 @@
+# 投稿流程（PR / Issue）
+
+本站为 GitHub Pages 静态站点，**没有后端，也不在站点内直接写入仓库**。所有投稿通过 GitHub PR 或 Issue 完成。
+
+## 方式一：Pull Request 投稿（推荐）
+
+1. Fork 本仓库并克隆到本地（或在 GitHub 网页端操作）。
+2. 新建资源目录，推荐用脚手架命令：
+
+   ```bash
+   npm install
+   npm run new -- --type ai-rule --id my-rule --name "我的规则" --author "你的名字"
+   ```
+
+   等价于手动创建：
+
+   ```text
+   resources/<type>/<id>/
+   ├── meta.json
+   └── data.json（或 data.fqtheme / 字体文件）
+   ```
+
+3. 按对应的[资源标准](/standards/)填写 `meta.json` 与载荷文件。
+4. 本地校验：
+
+   ```bash
+   npm run validate     # 只校验资源
+   npm run build        # 校验 + 构建文档站（可选，确认站点可构建）
+   ```
+
+5. 提交 PR，填写 PR 模板中的资源说明。GitHub Actions 会自动执行校验：
+   - 校验通过 → 维护者审核后合并 → 自动部署到 GitHub Pages；
+   - 校验失败 → 按 CI 日志修改后再次推送即可。
+
+## 方式二：Issue 投稿
+
+不想提 PR 时，可在仓库的 **Issues → New issue → 资源投稿** 中按表单填写：
+
+- 资源类型、名称、作者、许可；
+- `meta.json` 内容；
+- 载荷 JSON（或字体文件下载链接/网盘链接）；
+- 使用说明与自检项。
+
+维护者审核后会代为添加目录并合并（Issue 表单提交同样需满足校验规则）。
+
+## 投稿要求
+
+| 项目 | 要求 |
+| --- | --- |
+| 载荷格式 | 必须是 FQHouseOH 原生导入格式（见[资源包规范](/guide/package-format)），不得多包一层外壳 |
+| 元数据 | `meta.json` 必填字段完整，`id` 与目录名一致，`updatedAt` 为提交日期 |
+| 密钥安全 | 严禁提交任何 API Key、Token、Cookie、账号密码；TTS 引擎只声明 `token.header`，密钥由用户在应用内填写 |
+| 版权与许可 | 字体必须可再分发并填写真实许可；资源不得包含盗版正文、侵权素材；书源仅收录可公开访问的站点 |
+| 质量 | 一个资源目录聚焦一个主题；说明写清用途与限制；同名资源先搜索避免重复；更新时递增 `version` |
+| 体积 | 字体文件 ≤ 30MB；主题单张背景图 ≤ 16MB；书源/规则等超大数据请拆分或精简 |
+
+## 更新与下架
+
+- **更新资源**：保持 `type`/`id` 不变，修改载荷并递增 `meta.version`、更新 `meta.updatedAt`。
+- **删除资源**：提交 PR 删除整个资源目录并说明原因。
+- **纠错**：发现格式错误、失效书源或安全隐患，欢迎提 PR 修复或在 Issue 中反馈。
+
+## 维护者：首次发布清单
+
+1. 在 GitHub 新建仓库（建议名 `FQHouseOH-Resources`）并推送本仓库代码。
+2. 仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
+3. 推送到 `main`（或 `master`）分支后，`.github/workflows/deploy.yml` 会自动构建并部署。
+4. 默认站点地址为 `https://<用户名>.github.io/FQHouseOH-Resources/`；若使用自定义域名或仓库名为 `<用户名>.github.io`，在仓库 **Settings → Variables** 添加 `BASE_PATH=/`（或修改工作流中的 `BASE_PATH`）。
+5. 仓库变量 `GITHUB_REPOSITORY` 由 Actions 自动提供，用于生成文档站的「在 GitHub 上编辑此页」链接。

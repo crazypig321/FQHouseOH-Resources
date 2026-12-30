@@ -1,0 +1,36 @@
+{
+  "magic": "fqhouse-reader-theme",
+  "version": 1,
+  "exportedAt": 1767052800000,
+  "themes": [
+    {
+      "name": "水墨丹青",
+      "lightBgColor": "#F6F1E7",
+      "lightFontColor": "#1F2329",
+      "lightFontSize": 0,
+      "lightFontIndex": -1,
+      "lightLineHeight": 0,
+      "lightDialogue": {
+        "override": true,
+        "bgOn": true,
+        "underlineOn": false,
+        "fontColorOn": false,
+        "underlineStyle": 0,
+        "color": "#FFD54F"
+      },
+      "darkBgColor": "#111315",
+      "darkFontColor": "#9AA0A6",
+      "darkFontSize": 0,
+      "darkFontIndex": -1,
+      "darkLineHeight": 0,
+      "darkDialogue": {
+        "override": true,
+        "bgOn": true,
+        "underlineOn": false,
+        "fontColorOn": false,
+        "underlineStyle": 0,
+        "color": "#64B5F6"
+      }
+    }
+  ]
+}

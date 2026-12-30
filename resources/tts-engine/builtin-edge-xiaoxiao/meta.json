@@ -1,0 +1,12 @@
+{
+  "schema": "fqhouse-resource@1",
+  "type": "tts-engine",
+  "id": "builtin-edge-xiaoxiao",
+  "name": "Edge 晓晓（内置后端）",
+  "version": "1.0.0",
+  "description": "通过应用内置后端请求 Edge 晓晓音色的 httpTTS 引擎配置，无需密钥，返回 mp3 音频。",
+  "author": "FQHouseOH",
+  "tags": ["TTS", "Edge", "女声", "内置后端"],
+  "license": "MIT",
+  "updatedAt": "2026-12-30"
+}

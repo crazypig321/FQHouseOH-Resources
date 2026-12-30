@@ -1,0 +1,13 @@
+{
+  "schema": "fqhouse-resource@1",
+  "type": "ai-rule",
+  "id": "general-recognize",
+  "name": "通用 AI 识别规则",
+  "version": "1.0.0",
+  "description": "明确旁白边界、对白归属与常见干扰项，适合大多数小说的分角色朗读说话人识别。",
+  "author": "FQHouseOH",
+  "tags": ["AI规则", "识别规则", "通用"],
+  "license": "MIT",
+  "updatedAt": "2026-12-30",
+  "aiGenerated": true
+}

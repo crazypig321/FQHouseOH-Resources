@@ -1,0 +1,29 @@
+name: 问题反馈（资源失效 / 站点问题）
+description: 反馈资源失效、格式错误、链接无法下载或文档/站点问题
+title: "[问题反馈] "
+labels: ["bug"]
+body:
+  - type: input
+    id: resource
+    attributes:
+      label: 涉及资源
+      placeholder: 例如：ai-rule/general-recognize 或 resources/theme/ink-wash
+  - type: dropdown
+    id: category
+    attributes:
+      label: 问题类型
+      options:
+        - 书源失效 / 规则解析失败
+        - 资源格式错误 / 导入失败
+        - 文件无法下载 / 网络导入地址异常
+        - 文档或站点显示问题
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: 问题描述
+      description: 请说明现象、复现步骤、FQHouseOH 版本及报错信息（如可能附截图或日志）。
+    validations:
+      required: true

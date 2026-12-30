@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "meta.schema.json",
+  "title": "FQHouseOH 资源元数据（meta.json）",
+  "type": "object",
+  "required": ["schema", "type", "id", "name", "version", "description", "author", "tags", "license", "updatedAt"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "fqhouse-resource@1" },
+    "type": {
+      "enum": ["book-source", "theme", "font", "ai-rule", "tts-engine", "voice-cast", "replace-rule"]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,47}$",
+      "description": "资源唯一标识，必须与目录名一致"
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "description": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "author": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "tags": {
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 16 }
+    },
+    "license": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "updatedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "aiGenerated": { "type": "boolean" },
+    "minAppVersion": { "type": "string", "maxLength": 20 },
+    "homepage": { "type": "string", "format": "uri", "maxLength": 300 },
+    "notes": { "type": "string", "maxLength": 1000 },
+    "font": {
+      "type": "object",
+      "description": "仅 type=font 时必填",
+      "required": ["file", "format", "family", "previewText"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}\\.(ttf|otf|ttc)$"
+        },
+        "format": { "enum": ["ttf", "otf", "ttc"] },
+        "family": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "language": { "type": "string", "maxLength": 32 },
+        "previewText": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    }
+  },
+  "if": {
+    "required": ["type"],
+    "properties": { "type": { "const": "font" } }
+  },
+  "then": { "required": ["font"] },
+  "else": { "not": { "required": ["font"] } }
+}

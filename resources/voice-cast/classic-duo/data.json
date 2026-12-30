@@ -1,0 +1,93 @@
+{
+  "s": "voiceCast",
+  "v": [
+    {
+      "id": "vc-classic-duo",
+      "name": "通用男女双人方案",
+      "narratorEngineId": "builtin-edge-xiaoxiao",
+      "roles": [
+        {
+          "id": "role-male-lead",
+          "name": "男主",
+          "engineId": "builtin-edge-yunxi",
+          "gender": "male",
+          "manual": false
+        },
+        {
+          "id": "role-female-lead",
+          "name": "女主",
+          "engineId": "builtin-edge-xiaoyi",
+          "gender": "female",
+          "manual": false
+        }
+      ],
+      "pool": [
+        { "engineId": "builtin-edge-yunxi", "gender": "male", "reservedBy": "role-male-lead" },
+        { "engineId": "builtin-edge-xiaoyi", "gender": "female", "reservedBy": "role-female-lead" },
+        { "engineId": "builtin-edge-yunxia", "gender": "male", "reservedBy": "" }
+      ]
+    }
+  ],
+  "e": [
+    {
+      "id": "builtin-edge-xiaoxiao",
+      "name": "Edge 晓晓",
+      "url": "fqbackend:///api/v1/tts/edge?voice=zh-CN-XiaoxiaoNeural&rate={{speedRate}}&text={{speakText}}",
+      "method": "GET",
+      "contentType": "",
+      "body": "",
+      "headers": {},
+      "format": "mp3",
+      "maxChars": 500,
+      "enabled": true,
+      "tokenValue": "",
+      "styles": [],
+      "styleValue": ""
+    },
+    {
+      "id": "builtin-edge-yunxi",
+      "name": "Edge 云希",
+      "url": "fqbackend:///api/v1/tts/edge?voice=zh-CN-YunxiNeural&rate={{speedRate}}&text={{speakText}}",
+      "method": "GET",
+      "contentType": "",
+      "body": "",
+      "headers": {},
+      "format": "mp3",
+      "maxChars": 500,
+      "enabled": false,
+      "tokenValue": "",
+      "styles": [],
+      "styleValue": ""
+    },
+    {
+      "id": "builtin-edge-xiaoyi",
+      "name": "Edge 晓伊",
+      "url": "fqbackend:///api/v1/tts/edge?voice=zh-CN-XiaoyiNeural&rate={{speedRate}}&text={{speakText}}",
+      "method": "GET",
+      "contentType": "",
+      "body": "",
+      "headers": {},
+      "format": "mp3",
+      "maxChars": 500,
+      "enabled": false,
+      "tokenValue": "",
+      "styles": [],
+      "styleValue": ""
+    },
+    {
+      "id": "builtin-edge-yunxia",
+      "name": "Edge 云夏",
+      "url": "fqbackend:///api/v1/tts/edge?voice=zh-CN-YunxiaNeural&rate={{speedRate}}&text={{speakText}}",
+      "method": "GET",
+      "contentType": "",
+      "body": "",
+      "headers": {},
+      "format": "mp3",
+      "maxChars": 500,
+      "enabled": false,
+      "tokenValue": "",
+      "styles": [],
+      "styleValue": ""
+    }
+  ]
+}

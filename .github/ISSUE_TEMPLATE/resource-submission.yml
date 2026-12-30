@@ -1,0 +1,98 @@
+name: 资源投稿
+description: 提交一份 FQHouseOH 资源（书源 / 主题 / 字体 / AI 规则 / TTS 引擎 / 分角色方案 / 正文替换规则）
+title: "[资源投稿] "
+labels: ["resource-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢投稿！提交前请先阅读文档站的「资源标准」与「投稿指南」。
+        请确保：载荷为 FQHouseOH 原生导入格式、**不含任何密钥/Token/Cookie**、资源有权再分发。
+        维护者审核后会代为添加资源目录并合并。
+  - type: dropdown
+    id: type
+    attributes:
+      label: 资源类型（type）
+      options:
+        - book-source（Legado 书源）
+        - theme（阅读主题）
+        - font（阅读字体）
+        - ai-rule（AI 规则）
+        - tts-engine（TTS 引擎配置）
+        - voice-cast（分角色朗读方案）
+        - replace-rule（正文替换规则）
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: 资源名称
+      placeholder: 例如：通用 AI 识别规则
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: 作者 / 维护者
+      placeholder: 你的名字或 GitHub 用户名
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: 许可
+      placeholder: 例如 MIT / OFL-1.1 / Apache-2.0
+    validations:
+      required: true
+  - type: textarea
+    id: meta
+    attributes:
+      label: meta.json 内容
+      description: 按资源包规范填写；维护者会校验 id、version、updatedAt、tags 等字段。
+      render: json
+      placeholder: |
+        {
+          "schema": "fqhouse-resource@1",
+          "type": "ai-rule",
+          "id": "my-rule",
+          "name": "示例规则",
+          "version": "1.0.0",
+          "description": "规则说明",
+          "author": "your-name",
+          "tags": ["AI规则"],
+          "license": "MIT",
+          "updatedAt": "2026-12-30",
+          "aiGenerated": true
+        }
+    validations:
+      required: true
+  - type: textarea
+    id: payload
+    attributes:
+      label: 载荷内容或下载地址
+      description: 文本类资源直接粘贴载荷 JSON（data.json / data.fqtheme 内容，不要外层包装）；字体请给出字体文件下载链接、来源与许可说明。
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 生成方式 / 来源（可选）
+      placeholder: 例如：根据「AI 规则标准」提示词由大模型生成；或手工编写
+  - type: textarea
+    id: notes
+    attributes:
+      label: 使用说明 / 测试情况
+      placeholder: 说明适用场景、已测试的 FQHouseOH 版本、已知限制等
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 自检确认
+      options:
+        - label: 载荷为 FQHouseOH 原生导入格式，符合对应资源标准与硬性限制
+          required: true
+        - label: 不含任何密钥、Token、Cookie、账号密码（TTS/方案仅声明 token.header，tokenValue 为空）
+          required: true
+        - label: 资源内容与素材有权发布，字体/图片许可允许再分发，书源仅收录可公开访问站点
+          required: true
+        - label: 已在 FQHouseOH 中按导入说明实测可用（或已注明未测试项）

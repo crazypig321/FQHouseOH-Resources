@@ -1,0 +1,23 @@
+{
+  "name": "fqhouseoh-resources",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "FQHouseOH 资源仓库与文档站：书源、阅读主题、字体、AI 规则、TTS 引擎、分角色朗读方案、正文替换规则",
+  "scripts": {
+    "dev": "node scripts/sync-resources.mjs && vitepress dev docs",
+    "build": "node scripts/sync-resources.mjs && vitepress build docs",
+    "preview": "vitepress preview docs",
+    "validate": "node scripts/validate-resources.mjs",
+    "sync": "node scripts/sync-resources.mjs",
+    "new": "node scripts/new-resource.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "vitepress": "^1.6.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
