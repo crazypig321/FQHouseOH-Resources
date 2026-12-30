@@ -219,18 +219,26 @@ async function main() {
       console.warn(`派发部署工作流失败（可稍后手动重跑 Deploy）：${e.message}`)
     }
 
-    await comment(
-      `✅ 已自动发布并提交到 \`main\`（commit \`${newSha}\`）：\n\n- 目录：\`${relDir}/\`\n- 名称：${meta.name}\n- 版本：${meta.version}\n\nGitHub Actions 会自动重新构建并部署站点，稍后即可在资源库看到该资源。`
-    )
-    await addLabel('resource-published')
-    await closeIssue()
+    try {
+      await comment(
+        `✅ 已自动发布并提交到 \`main\`（commit \`${newSha}\`）：\n\n- 目录：\`${relDir}/\`\n- 名称：${meta.name}\n- 版本：${meta.version}\n\nGitHub Actions 会自动重新构建并部署站点，稍后即可在资源库看到该资源。`
+      )
+      await addLabel('resource-published')
+      await closeIssue()
+    } catch (e) {
+      console.warn(`已提交但回写 Issue 状态失败（可忽略）：${e.message}`)
+    }
     console.log(`✓ 已发布 resources/${written.type}/${written.id}（${newSha}）`)
   } catch (e) {
     console.error(e.message)
-    await comment(
-      `❌ 自动发布失败，请修正后由维护者重新操作：\n\n\`\`\`\n${e.message}\n\`\`\`\n\n修正后请给本 Issue 重新打 \`approved\` 标签或在评论中回复 \`/publish\`。`
-    )
-    await addLabel('needs-fix')
+    try {
+      await comment(
+        `❌ 自动发布失败，请修正后由维护者重新操作：\n\n\`\`\`\n${e.message}\n\`\`\`\n\n修正后请给本 Issue 重新打 \`approved\` 标签或在评论中回复 \`/publish\`。`
+      )
+      await addLabel('needs-fix')
+    } catch (inner) {
+      console.warn(`回写 Issue 失败：${inner.message}`)
+    }
     process.exitCode = 1
   }
 }
