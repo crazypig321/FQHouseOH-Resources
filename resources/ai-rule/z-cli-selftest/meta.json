@@ -1,0 +1,1 @@
+﻿{"schema":"fqhouse-resource@1","type":"ai-rule","id":"z-cli-selftest","name":"CLI 投稿自测（临时）","version":"1.0.0","description":"临时自测资源，PR 关闭且分支删除。","author":"crazypig321","tags":["自测"],"license":"MIT","updatedAt":"2026-12-30","aiGenerated":true}
