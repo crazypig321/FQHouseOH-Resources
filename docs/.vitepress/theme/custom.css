@@ -723,58 +723,27 @@ html {
   height: auto;
 }
 
-/* 鼠标跟随光标特效 */
-.fq-cursor-glow {
+/* 背景粒子画布：位于页面内容下方、背景色上方 */
+html {
+  background-color: var(--vp-c-bg);
+}
+
+body {
+  background-color: transparent !important;
+}
+
+.fq-particles {
   position: fixed;
-  left: 0;
-  top: 0;
-  width: 380px;
-  height: 380px;
-  margin-left: -190px;
-  margin-top: -190px;
-  border-radius: 50%;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
   pointer-events: none;
-  z-index: 40;
-  opacity: 0;
-  transition: opacity 0.45s ease;
-  background: radial-gradient(circle at center, rgba(249, 115, 22, 0.22) 0%, rgba(251, 191, 36, 0.1) 32%, rgba(251, 113, 133, 0.04) 52%, transparent 70%);
-  filter: blur(8px);
-  will-change: transform;
-}
-
-.fq-cursor-glow.is-active {
-  opacity: 1;
-}
-
-.dark .fq-cursor-glow {
-  background: radial-gradient(circle at center, rgba(251, 146, 60, 0.3) 0%, rgba(251, 191, 36, 0.14) 32%, rgba(251, 113, 133, 0.05) 52%, transparent 70%);
-}
-
-.fq-cursor-dot {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 12px;
-  height: 12px;
-  margin-left: -6px;
-  margin-top: -6px;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 60;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  border: 2px solid rgba(249, 115, 22, 0.9);
-  box-shadow: 0 0 10px rgba(249, 115, 22, 0.7), 0 0 22px rgba(251, 191, 36, 0.35);
-  will-change: transform;
-}
-
-.fq-cursor-dot.is-active {
-  opacity: 0.95;
+  z-index: -1;
+  display: block;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fq-cursor-glow,
-  .fq-cursor-dot {
-    display: none;
+  .fq-particles {
+    display: none !important;
   }
 }

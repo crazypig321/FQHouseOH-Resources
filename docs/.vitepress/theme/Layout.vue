@@ -6,8 +6,6 @@ import { useRoute } from 'vitepress'
 const route = useRoute()
 const wrap = ref(null)
 const progress = ref(0)
-const glowEl = ref(null)
-const dotEl = ref(null)
 
 let scrollRaf = 0
 let revealIO = null
@@ -15,15 +13,312 @@ let mutationObserver = null
 let mutationTimer = 0
 let pointerRaf = 0
 let pendingPointer = null
-let cursorRaf = 0
-let cursorEnabled = false
-let mouseX = -9999
-let mouseY = -9999
-let glowX = -9999
-let glowY = -9999
-let dotX = -9999
-let dotY = -9999
 
+/* ---------------- 背景粒子特效 ---------------- */
+let fxCanvas = null
+let fxCtx = null
+let fxRaf = 0
+let fxEnabled = false
+let fxFilled = false
+let fxW = 0
+let fxH = 0
+let fxDpr = 1
+let fxLast = 0
+let lastTrailAt = 0
+const ambient = []
+const particles = []
+
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+function rand(min, max) {
+  return min + Math.random() * (max - min)
+}
+
+function resizeFx() {
+  if (!fxCanvas || !fxCtx) return
+  fxDpr = Math.min(window.devicePixelRatio || 1, 2)
+  fxW = window.innerWidth
+  fxH = window.innerHeight
+  fxCanvas.width = Math.floor(fxW * fxDpr)
+  fxCanvas.height = Math.floor(fxH * fxDpr)
+  fxCanvas.style.width = `${fxW}px`
+  fxCanvas.style.height = `${fxH}px`
+  fxCtx.setTransform(fxDpr, 0, 0, fxDpr, 0, 0)
+  fxFilled = true
+}
+
+function ambientTarget() {
+  return Math.min(30, Math.max(12, Math.round((fxW * fxH) / 52000)))
+}
+
+function seedAmbient() {
+  ambient.length = 0
+  const n = ambientTarget()
+  for (let i = 0; i < n; i++) {
+    ambient.push({
+      x: rand(0, fxW),
+      y: rand(0, fxH),
+      vx: rand(-14, 14),
+      vy: rand(-10, 16),
+      r: rand(2, 5),
+      phase: rand(0, Math.PI * 2),
+      sway: rand(0.3, 1.1),
+      tomato: Math.random() < 0.3,
+      rot: rand(0, Math.PI * 2),
+      vr: rand(-0.6, 0.6),
+      alpha: rand(0.18, 0.42)
+    })
+  }
+}
+
+function drawTomato(ctx, x, y, r, rot, alpha) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate(rot)
+  ctx.globalAlpha = alpha
+  ctx.shadowColor = 'rgba(244, 67, 54, 0.65)'
+  ctx.shadowBlur = r * 2.2
+
+  const body = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.12, 0, 0, r * 1.05)
+  body.addColorStop(0, '#ff9a76')
+  body.addColorStop(0.45, '#ff5a3c')
+  body.addColorStop(1, '#d32f2f')
+  ctx.beginPath()
+  ctx.ellipse(0, r * 0.08, r, r * 0.94, 0, 0, Math.PI * 2)
+  ctx.fillStyle = body
+  ctx.fill()
+
+  ctx.shadowBlur = 0
+  ctx.globalAlpha = alpha * 0.45
+  ctx.beginPath()
+  ctx.ellipse(-r * 0.34, -r * 0.24, r * 0.28, r * 0.18, -0.5, 0, Math.PI * 2)
+  ctx.fillStyle = '#ffffff'
+  ctx.fill()
+
+  // 顶部绿叶
+  ctx.globalAlpha = alpha
+  ctx.fillStyle = '#43a047'
+  ctx.save()
+  ctx.translate(0, -r * 0.74)
+  for (let i = 0; i < 5; i++) {
+    ctx.save()
+    ctx.rotate((i - 2) * 0.62)
+    ctx.beginPath()
+    ctx.ellipse(r * 0.42, 0, r * 0.46, r * 0.15, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.restore()
+  }
+  // 果蒂
+  ctx.fillStyle = '#2e7d32'
+  ctx.beginPath()
+  ctx.ellipse(0, -r * 0.18, r * 0.1, r * 0.28, 0, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+
+  ctx.restore()
+}
+
+function drawMote(ctx, x, y, r, alpha, color) {
+  ctx.save()
+  ctx.globalAlpha = alpha
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.4)
+  g.addColorStop(0, color || 'rgba(255, 138, 80, 0.95)')
+  g.addColorStop(0.45, color ? 'rgba(255, 138, 80, 0.45)' : 'rgba(255, 138, 80, 0.45)')
+  g.addColorStop(1, 'rgba(255, 138, 80, 0)')
+  ctx.fillStyle = g
+  ctx.beginPath()
+  ctx.arc(x, y, r * 2.4, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.globalAlpha = alpha * 0.9
+  ctx.fillStyle = color || '#ff7a45'
+  ctx.beginPath()
+  ctx.arc(x, y, r * 0.72, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+}
+
+function spawnTrail(x, y) {
+  if (particles.length > 200) particles.shift()
+  const tomato = Math.random() < 0.38
+  particles.push({
+    x,
+    y,
+    vx: rand(-26, 26),
+    vy: rand(-36, 4),
+    gravity: tomato ? 95 : -8,
+    r: tomato ? rand(3.2, 6) : rand(1.6, 3),
+    life: 0,
+    maxLife: tomato ? rand(0.9, 1.5) : rand(0.7, 1.2),
+    rot: rand(0, Math.PI * 2),
+    vr: rand(-2, 2),
+    tomato,
+    alpha: tomato ? rand(0.55, 0.85) : rand(0.4, 0.7)
+  })
+}
+
+function spawnBurst(x, y) {
+  const count = 16
+  for (let i = 0; i < count; i++) {
+    if (particles.length > 220) particles.shift()
+    const angle = rand(0, Math.PI * 2)
+    const speed = rand(90, 300)
+    const tomato = i < 12 || Math.random() < 0.5
+    particles.push({
+      x: x + rand(-4, 4),
+      y: y + rand(-4, 4),
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - rand(30, 90),
+      gravity: rand(210, 330),
+      r: tomato ? rand(4.5, 9.5) : rand(2, 3.6),
+      life: 0,
+      maxLife: tomato ? rand(0.9, 1.6) : rand(0.6, 1.1),
+      rot: rand(0, Math.PI * 2),
+      vr: rand(-6, 6),
+      tomato,
+      alpha: tomato ? rand(0.75, 1) : rand(0.5, 0.85)
+    })
+  }
+}
+
+function stepFx(dt, time) {
+  const ctx = fxCtx
+  if (!ctx) return
+  ctx.clearRect(0, 0, fxW, fxH)
+
+  const px = pendingPointer && pendingPointer.x >= 0 ? pendingPointer.x : -9999
+  const py = pendingPointer && pendingPointer.y >= 0 ? pendingPointer.y : -9999
+
+  // 背景漂浮微粒 + 小番茄
+  for (let i = 0; i < ambient.length; i++) {
+    let p = ambient[i]
+    p.x += p.vx * dt
+    p.y += p.vy * dt
+    p.rot += p.vr * dt
+
+    // 鼠标靠近时轻微被推开
+    if (px > 0) {
+      const dx = p.x - px
+      const dy = p.y - py
+      const d2 = dx * dx + dy * dy
+      if (d2 > 0.01 && d2 < 15000) {
+        const d = Math.sqrt(d2)
+        const force = (1 - d / 122) * 26
+        p.x += (dx / d) * force * dt * 10
+        p.y += (dy / d) * force * dt * 10
+      }
+    }
+
+    if (p.x < -30) p.x = fxW + 30
+    if (p.x > fxW + 30) p.x = -30
+    if (p.y < -30) p.y = fxH + 30
+    if (p.y > fxH + 30) p.y = -30
+
+    const twinkle = 0.72 + Math.sin(time * p.sway + p.phase) * 0.28
+    const a = p.alpha * twinkle
+    if (p.tomato) {
+      drawTomato(ctx, p.x, p.y, p.r * 1.25, p.rot, a)
+    } else {
+      drawMote(ctx, p.x, p.y, p.r * 0.7, a)
+    }
+  }
+
+  // 鼠标轨迹 / 点击爆发的番茄粒子
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i]
+    p.life += dt
+    if (p.life >= p.maxLife) {
+      particles.splice(i, 1)
+      continue
+    }
+    p.vy += p.gravity * dt
+    p.vx *= 1 - 1.1 * dt
+    p.x += p.vx * dt
+    p.y += p.vy * dt
+    p.rot += p.vr * dt
+    const k = p.life / p.maxLife
+    const fade = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85
+    const alpha = Math.max(0, p.alpha * fade)
+    if (p.tomato) {
+      drawTomato(ctx, p.x, p.y, p.r, p.rot, alpha)
+    } else {
+      drawMote(ctx, p.x, p.y, p.r, alpha)
+    }
+  }
+}
+
+function fxLoop(ts) {
+  if (!fxEnabled) return
+  const time = ts / 1000
+  let dt = fxLast ? (ts - fxLast) / 1000 : 0.016
+  fxLast = ts
+  if (dt > 0.05) dt = 0.05
+  if (!fxFilled) resizeFx()
+  if (!document.hidden) stepFx(dt, time)
+  fxRaf = requestAnimationFrame(fxLoop)
+}
+
+let fxPrevX = 0
+let fxPrevY = 0
+let fxMoveDist = 0
+
+function onFxPointerMove(e) {
+  if (!fxEnabled) return
+  const now = performance.now()
+  fxPrevX = fxPrevX || e.clientX
+  fxPrevY = fxPrevY || e.clientY
+  fxMoveDist += Math.hypot(e.clientX - fxPrevX, e.clientY - fxPrevY)
+  fxPrevX = e.clientX
+  fxPrevY = e.clientY
+  if (now - lastTrailAt > 44 && fxMoveDist > 8) {
+    lastTrailAt = now
+    fxMoveDist = 0
+    spawnTrail(e.clientX + rand(-6, 6), e.clientY + rand(-6, 6))
+  }
+}
+
+function onFxPointerDown(e) {
+  if (!fxEnabled) return
+  spawnBurst(e.clientX, e.clientY)
+}
+
+function initFx() {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
+  if (prefersReducedMotion() || window.matchMedia('(pointer: coarse)').matches) return
+  const canvas = document.createElement('canvas')
+  canvas.className = 'fq-particles'
+  canvas.setAttribute('aria-hidden', 'true')
+  document.body.appendChild(canvas)
+  const ctx = canvas.getContext('2d')
+  if (!ctx) {
+    canvas.remove()
+    return
+  }
+  fxCanvas = canvas
+  fxCtx = ctx
+  fxEnabled = true
+  resizeFx()
+  seedAmbient()
+  window.addEventListener('resize', resizeFx, { passive: true })
+  window.addEventListener('pointermove', onFxPointerMove, { passive: true })
+  window.addEventListener('pointerdown', onFxPointerDown, { passive: true })
+  fxRaf = requestAnimationFrame(fxLoop)
+}
+
+function destroyFx() {
+  fxEnabled = false
+  window.removeEventListener('resize', resizeFx)
+  window.removeEventListener('pointermove', onFxPointerMove)
+  window.removeEventListener('pointerdown', onFxPointerDown)
+  if (fxRaf) cancelAnimationFrame(fxRaf)
+  if (fxCanvas) fxCanvas.remove()
+  fxCanvas = null
+  fxCtx = null
+}
+
+/* ---------------- 滚动进度 / 卡片聚光 / 滚动显现 ---------------- */
 function updateProgress() {
   scrollRaf = 0
   const doc = document.documentElement
@@ -55,58 +350,9 @@ function onPointerMove(e) {
   pointerRaf = requestAnimationFrame(applyPointerSpotlight)
 }
 
-function updateCursor() {
-  if (!cursorEnabled) return
-  mouseX = pendingPointer ? pendingPointer.x : mouseX
-  mouseY = pendingPointer ? pendingPointer.y : mouseY
-  // 光晕缓动跟随，圆点快速跟随
-  glowX += (mouseX - glowX) * 0.12
-  glowY += (mouseY - glowY) * 0.12
-  dotX += (mouseX - dotX) * 0.45
-  dotY += (mouseY - dotY) * 0.45
-  const glow = glowEl.value
-  const dot = dotEl.value
-  if (glow) glow.style.transform = `translate3d(${glowX.toFixed(1)}px, ${glowY.toFixed(1)}px, 0)`
-  if (dot) dot.style.transform = `translate3d(${dotX.toFixed(1)}px, ${dotY.toFixed(1)}px, 0)`
-  cursorRaf = requestAnimationFrame(updateCursor)
-}
-
-function onCursorMove(e) {
-  if (!cursorEnabled) return
-  mouseX = e.clientX
-  mouseY = e.clientY
-  if (glowEl.value && !glowEl.value.classList.contains('is-active')) {
-    glowX = mouseX
-    glowY = mouseY
-    dotX = mouseX
-    dotY = mouseY
-    glowEl.value.classList.add('is-active')
-    if (dotEl.value) dotEl.value.classList.add('is-active')
-  }
-}
-
-function onCursorLeave() {
-  if (glowEl.value) glowEl.value.classList.remove('is-active')
-  if (dotEl.value) dotEl.value.classList.remove('is-active')
-}
-
-function initCursor() {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const coarse = window.matchMedia('(pointer: coarse)').matches
-  if (reduced || coarse) return
-  cursorEnabled = true
-  window.addEventListener('pointermove', onCursorMove, { passive: true })
-  document.addEventListener('pointerleave', onCursorLeave, { passive: true })
-  window.addEventListener('blur', onCursorLeave)
-  cursorRaf = requestAnimationFrame(updateCursor)
-}
-
 function markReveal() {
   if (!revealIO) return
-  const nodes = document.querySelectorAll(
-    '.vp-doc h2, .VPFeature, .fq-card, .fq-panel'
-  )
+  const nodes = document.querySelectorAll('.vp-doc h2, .VPFeature, .fq-card, .fq-panel')
   const parents = new Map()
   nodes.forEach((el) => {
     if (!el.classList.contains('fq-reveal')) {
@@ -118,7 +364,6 @@ function markReveal() {
       revealIO.observe(el)
     }
   })
-  // 卡片本身不需要 hover 位移与 reveal 叠加时冲突，交给 CSS 控制
 }
 
 function scheduleMark() {
@@ -135,7 +380,7 @@ function playRouteEnter() {
   el.classList.remove('fq-route-enter')
   void el.offsetWidth
   el.classList.add('fq-route-enter')
-  window.setTimeout(() => el && el.classList.remove('fq-route-enter'), 420)
+  window.setTimeout(() => el && el.classList.remove('fq-route-enter'), 440)
 }
 
 watch(
@@ -173,7 +418,7 @@ onMounted(async () => {
     mutationObserver.observe(document.body, { childList: true, subtree: true })
   }
 
-  initCursor()
+  initFx()
 
   await nextTick()
   playRouteEnter()
@@ -185,15 +430,12 @@ onUnmounted(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', onScroll)
   window.removeEventListener('pointermove', onPointerMove)
-  window.removeEventListener('pointermove', onCursorMove)
-  window.removeEventListener('blur', onCursorLeave)
-  document.removeEventListener('pointerleave', onCursorLeave)
   if (revealIO) revealIO.disconnect()
   if (mutationObserver) mutationObserver.disconnect()
   if (scrollRaf) cancelAnimationFrame(scrollRaf)
   if (pointerRaf) cancelAnimationFrame(pointerRaf)
-  if (cursorRaf) cancelAnimationFrame(cursorRaf)
   if (mutationTimer) clearTimeout(mutationTimer)
+  destroyFx()
   document.documentElement.classList.remove('fq-fx')
 })
 </script>
@@ -205,8 +447,6 @@ onUnmounted(() => {
       :style="{ transform: `scaleX(${progress})`, opacity: progress > 0.01 ? 1 : 0 }"
       aria-hidden="true"
     ></div>
-    <div ref="glowEl" class="fq-cursor-glow" aria-hidden="true"></div>
-    <div ref="dotEl" class="fq-cursor-dot" aria-hidden="true"></div>
     <DefaultTheme.Layout />
   </div>
 </template>
