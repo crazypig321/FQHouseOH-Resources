@@ -6,6 +6,8 @@ import { useRoute } from 'vitepress'
 const route = useRoute()
 const wrap = ref(null)
 const progress = ref(0)
+const glowEl = ref(null)
+const dotEl = ref(null)
 
 let scrollRaf = 0
 let revealIO = null
@@ -13,6 +15,14 @@ let mutationObserver = null
 let mutationTimer = 0
 let pointerRaf = 0
 let pendingPointer = null
+let cursorRaf = 0
+let cursorEnabled = false
+let mouseX = -9999
+let mouseY = -9999
+let glowX = -9999
+let glowY = -9999
+let dotX = -9999
+let dotY = -9999
 
 function updateProgress() {
   scrollRaf = 0
@@ -43,6 +53,53 @@ function onPointerMove(e) {
   pendingPointer = { target: e.target, x: e.clientX, y: e.clientY }
   if (pointerRaf) return
   pointerRaf = requestAnimationFrame(applyPointerSpotlight)
+}
+
+function updateCursor() {
+  if (!cursorEnabled) return
+  mouseX = pendingPointer ? pendingPointer.x : mouseX
+  mouseY = pendingPointer ? pendingPointer.y : mouseY
+  // 光晕缓动跟随，圆点快速跟随
+  glowX += (mouseX - glowX) * 0.12
+  glowY += (mouseY - glowY) * 0.12
+  dotX += (mouseX - dotX) * 0.45
+  dotY += (mouseY - dotY) * 0.45
+  const glow = glowEl.value
+  const dot = dotEl.value
+  if (glow) glow.style.transform = `translate3d(${glowX.toFixed(1)}px, ${glowY.toFixed(1)}px, 0)`
+  if (dot) dot.style.transform = `translate3d(${dotX.toFixed(1)}px, ${dotY.toFixed(1)}px, 0)`
+  cursorRaf = requestAnimationFrame(updateCursor)
+}
+
+function onCursorMove(e) {
+  if (!cursorEnabled) return
+  mouseX = e.clientX
+  mouseY = e.clientY
+  if (glowEl.value && !glowEl.value.classList.contains('is-active')) {
+    glowX = mouseX
+    glowY = mouseY
+    dotX = mouseX
+    dotY = mouseY
+    glowEl.value.classList.add('is-active')
+    if (dotEl.value) dotEl.value.classList.add('is-active')
+  }
+}
+
+function onCursorLeave() {
+  if (glowEl.value) glowEl.value.classList.remove('is-active')
+  if (dotEl.value) dotEl.value.classList.remove('is-active')
+}
+
+function initCursor() {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const coarse = window.matchMedia('(pointer: coarse)').matches
+  if (reduced || coarse) return
+  cursorEnabled = true
+  window.addEventListener('pointermove', onCursorMove, { passive: true })
+  document.addEventListener('pointerleave', onCursorLeave, { passive: true })
+  window.addEventListener('blur', onCursorLeave)
+  cursorRaf = requestAnimationFrame(updateCursor)
 }
 
 function markReveal() {
@@ -116,6 +173,8 @@ onMounted(async () => {
     mutationObserver.observe(document.body, { childList: true, subtree: true })
   }
 
+  initCursor()
+
   await nextTick()
   playRouteEnter()
   markReveal()
@@ -126,10 +185,14 @@ onUnmounted(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', onScroll)
   window.removeEventListener('pointermove', onPointerMove)
+  window.removeEventListener('pointermove', onCursorMove)
+  window.removeEventListener('blur', onCursorLeave)
+  document.removeEventListener('pointerleave', onCursorLeave)
   if (revealIO) revealIO.disconnect()
   if (mutationObserver) mutationObserver.disconnect()
   if (scrollRaf) cancelAnimationFrame(scrollRaf)
   if (pointerRaf) cancelAnimationFrame(pointerRaf)
+  if (cursorRaf) cancelAnimationFrame(cursorRaf)
   if (mutationTimer) clearTimeout(mutationTimer)
   document.documentElement.classList.remove('fq-fx')
 })
@@ -142,6 +205,8 @@ onUnmounted(() => {
       :style="{ transform: `scaleX(${progress})`, opacity: progress > 0.01 ? 1 : 0 }"
       aria-hidden="true"
     ></div>
+    <div ref="glowEl" class="fq-cursor-glow" aria-hidden="true"></div>
+    <div ref="dotEl" class="fq-cursor-dot" aria-hidden="true"></div>
     <DefaultTheme.Layout />
   </div>
 </template>
