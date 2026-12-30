@@ -1,0 +1,16 @@
+{
+  "schema": "fqhouse-resource@1",
+  "type": "theme",
+  "id": "my-theme",
+  "name": "水墨",
+  "version": "1.0.0",
+  "description": "主题资源",
+  "author": "crazypig321",
+  "tags": [
+    "主题",
+    "水墨"
+  ],
+  "license": "MIT",
+  "updatedAt": "2026-12-31",
+  "aiGenerated": true
+}
