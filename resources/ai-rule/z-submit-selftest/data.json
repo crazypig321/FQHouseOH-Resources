@@ -1,0 +1,8 @@
+{
+  "kind": "recognize",
+  "name": "自测规则",
+  "prompt": "自测用，稍后删除。",
+  "roles": [],
+  "exclude": [],
+  "genderVoices": []
+}
