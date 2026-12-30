@@ -1,7 +1,8 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 import { DEEPSEEK_PROMPTS, getDeepSeekPrompt } from './deepseekPrompts.js'
+import { bytesToBase64 } from './submitCore.js'
 
 const key = ref(DEEPSEEK_PROMPTS[0].key)
 const promptText = ref(getDeepSeekPrompt(key.value).prompt)
@@ -10,10 +11,87 @@ const status = ref('')
 const current = computed(() => getDeepSeekPrompt(key.value))
 const submitHref = computed(() => withBase('/submit'))
 
+/* 主题背景图 → base64 转换 */
+const lightBg = ref(null)
+const darkBg = ref(null)
+const bgError = ref('')
+const bgStatus = ref('')
+
+function revokeBg(rec) {
+  if (rec && rec.url) {
+    try { URL.revokeObjectURL(rec.url) } catch (e) { /* ignore */ }
+  }
+}
+
+function clearBgSelection() {
+  revokeBg(lightBg.value)
+  revokeBg(darkBg.value)
+  lightBg.value = null
+  darkBg.value = null
+  bgError.value = ''
+  bgStatus.value = ''
+}
+
 watch(key, () => {
   promptText.value = getDeepSeekPrompt(key.value).prompt
   status.value = ''
+  clearBgSelection()
 })
+
+function setPromptBgLine(kind, value) {
+  const label = kind === 'light' ? '浅色' : '深色'
+  const re = new RegExp(`^- ${label}背景图 base64.*$`, 'm')
+  const line = `- ${label}背景图 base64（可选，不含 data: 前缀，没有就留空）：${value}`
+  if (re.test(promptText.value)) {
+    promptText.value = promptText.value.replace(re, line)
+  } else {
+    promptText.value = `${promptText.value.trimEnd()}\n${line}`
+  }
+}
+
+async function handleBg(kind, e) {
+  bgError.value = ''
+  bgStatus.value = ''
+  const f = e.target.files && e.target.files[0] ? e.target.files[0] : null
+  if (!f) return
+  if (!/^image\//.test(f.type)) {
+    bgError.value = `「${f.name}」不是图片文件，请选择 jpg / png / webp 等图片`
+    e.target.value = ''
+    return
+  }
+  if (f.size > 16 * 1024 * 1024) {
+    bgError.value = `「${f.name}」超过 16MB 上限`
+    e.target.value = ''
+    return
+  }
+  const bytes = new Uint8Array(await f.arrayBuffer())
+  const b64 = bytesToBase64(bytes)
+  const rec = { name: f.name, size: f.size, b64, url: URL.createObjectURL(f) }
+  const old = kind === 'light' ? lightBg.value : darkBg.value
+  revokeBg(old)
+  if (kind === 'light') lightBg.value = rec
+  else darkBg.value = rec
+  setPromptBgLine(kind, b64)
+  bgStatus.value = `已转换「${f.name}」：${(f.size / 1024).toFixed(1)} KB 图片 → ${(b64.length / 1024).toFixed(0)} KB base64，并写入上方提示词对应行。`
+}
+
+async function copyBgBase64(kind) {
+  const rec = kind === 'light' ? lightBg.value : darkBg.value
+  if (!rec) return
+  const ok = await copyText(rec.b64)
+  bgStatus.value = ok ? `已复制${kind === 'light' ? '浅色' : '深色'}背景图 base64（${rec.b64.length} 字符）。` : '复制失败，请手动复制。'
+}
+
+function clearBg(kind) {
+  const rec = kind === 'light' ? lightBg.value : darkBg.value
+  revokeBg(rec)
+  if (kind === 'light') lightBg.value = null
+  else darkBg.value = null
+  setPromptBgLine(kind, '<填写或留空>')
+  bgStatus.value = `已清除${kind === 'light' ? '浅色' : '深色'}背景图。`
+}
+
+onUnmounted(() => clearBgSelection())
 
 async function copyText(text) {
   try {
@@ -90,6 +168,43 @@ function resetPrompt() {
         <button class="fq-btn" type="button" @click="resetPrompt">恢复默认模板</button>
       </div>
       <div v-if="status" class="fq-ok">{{ status }}</div>
+    </section>
+
+    <section v-if="current.type === 'theme'" class="fq-panel">
+      <h3>主题背景图转换（图片 → base64）</h3>
+      <p class="fq-help">
+        选择浅色 / 深色背景图片后，自动转为 base64（不含 <code>data:</code> 前缀）并写入上方提示词的对应行，
+        最终由 DeepSeek 写入主题文件的 <code>lightBgData</code> / <code>darkBgData</code>。
+        单张图片不超过 16MB；提示词里 base64 很长时模型可能复述不完整，建议用 200KB 以内的小图，或改用「网页投稿」页直接上传图片自动合并。
+      </p>
+      <div class="fq-row">
+        <div class="fq-field fq-grow">
+          <label class="fq-label" for="fq-ds-light-bg">浅色背景图（lightBgData）</label>
+          <input id="fq-ds-light-bg" class="fq-input" type="file" accept="image/*" @change="handleBg('light', $event)" />
+          <template v-if="lightBg">
+            <img class="fq-bg-preview" :src="lightBg.url" :alt="lightBg.name" />
+            <div class="fq-help">{{ lightBg.name }} · {{ (lightBg.size / 1024).toFixed(1) }} KB · base64 {{ lightBg.b64.length }} 字符</div>
+            <div class="fq-actions">
+              <button class="fq-btn" type="button" @click="copyBgBase64('light')">复制 base64</button>
+              <button class="fq-btn" type="button" @click="clearBg('light')">清除</button>
+            </div>
+          </template>
+        </div>
+        <div class="fq-field fq-grow">
+          <label class="fq-label" for="fq-ds-dark-bg">深色背景图（darkBgData）</label>
+          <input id="fq-ds-dark-bg" class="fq-input" type="file" accept="image/*" @change="handleBg('dark', $event)" />
+          <template v-if="darkBg">
+            <img class="fq-bg-preview" :src="darkBg.url" :alt="darkBg.name" />
+            <div class="fq-help">{{ darkBg.name }} · {{ (darkBg.size / 1024).toFixed(1) }} KB · base64 {{ darkBg.b64.length }} 字符</div>
+            <div class="fq-actions">
+              <button class="fq-btn" type="button" @click="copyBgBase64('dark')">复制 base64</button>
+              <button class="fq-btn" type="button" @click="clearBg('dark')">清除</button>
+            </div>
+          </template>
+        </div>
+      </div>
+      <div v-if="bgError" class="fq-errors"><ul><li>{{ bgError }}</li></ul></div>
+      <div v-if="bgStatus" class="fq-ok">{{ bgStatus }}</div>
     </section>
 
     <section class="fq-panel">

@@ -45,6 +45,7 @@ const fontFileInfo = ref(null)
 const lightBgImg = ref(null)
 const darkBgImg = ref(null)
 const themeBgError = ref('')
+const copiedBg = ref('')
 
 const token = ref('')
 const authUser = ref('')
@@ -72,9 +73,12 @@ watch(type, () => {
   result.value = null
   issueContent.value = ''
   issueOpened.value = false
+  revokeBgUrl(lightBgImg.value)
+  revokeBgUrl(darkBgImg.value)
   lightBgImg.value = null
   darkBgImg.value = null
   themeBgError.value = ''
+  copiedBg.value = ''
 })
 
 watch(submitMode, () => {
@@ -170,6 +174,12 @@ async function resolvePayloadText() {
   return text
 }
 
+function revokeBgUrl(rec) {
+  if (rec && rec.url) {
+    try { URL.revokeObjectURL(rec.url) } catch (e) { /* ignore */ }
+  }
+}
+
 async function readBgImage(file) {
   if (!file) return null
   if (!/^image\//.test(file.type)) {
@@ -181,19 +191,48 @@ async function readBgImage(file) {
     return null
   }
   const bytes = new Uint8Array(await file.arrayBuffer())
-  return { name: file.name, size: file.size, b64: bytesToBase64(bytes) }
+  return { name: file.name, size: file.size, b64: bytesToBase64(bytes), url: URL.createObjectURL(file) }
 }
 
 async function onLightBgChange(e) {
   themeBgError.value = ''
+  copiedBg.value = ''
   const f = e.target.files && e.target.files[0] ? e.target.files[0] : null
-  lightBgImg.value = await readBgImage(f)
+  const rec = await readBgImage(f)
+  if (rec || !f) {
+    revokeBgUrl(lightBgImg.value)
+    lightBgImg.value = rec
+  }
 }
 
 async function onDarkBgChange(e) {
   themeBgError.value = ''
+  copiedBg.value = ''
   const f = e.target.files && e.target.files[0] ? e.target.files[0] : null
-  darkBgImg.value = await readBgImage(f)
+  const rec = await readBgImage(f)
+  if (rec || !f) {
+    revokeBgUrl(darkBgImg.value)
+    darkBgImg.value = rec
+  }
+}
+
+async function copyBgBase64(kind) {
+  const rec = kind === 'light' ? lightBgImg.value : darkBgImg.value
+  if (!rec) return
+  try {
+    await navigator.clipboard.writeText(rec.b64)
+  } catch (e) {
+    const ta = document.createElement('textarea')
+    ta.value = rec.b64
+    document.body.appendChild(ta)
+    ta.select()
+    document.execCommand('copy')
+    document.body.removeChild(ta)
+  }
+  copiedBg.value = kind
+  setTimeout(() => {
+    if (copiedBg.value === kind) copiedBg.value = ''
+  }, 2500)
 }
 
 async function runValidate() {
@@ -745,6 +784,22 @@ onMounted(() => {
           <span v-if="lightBgImg">浅色 {{ lightBgImg.name }}（{{ (lightBgImg.size / 1024 / 1024).toFixed(2) }} MB）</span>
           <span v-if="darkBgImg">深色 {{ darkBgImg.name }}（{{ (darkBgImg.size / 1024 / 1024).toFixed(2) }} MB）</span>
           ；校验/提交时会自动转 base64 写入第 1 个主题的 lightBgData / darkBgData。
+        </div>
+        <div v-if="lightBgImg || darkBgImg" class="fq-row">
+          <div v-if="lightBgImg" class="fq-field fq-grow">
+            <img class="fq-bg-preview" :src="lightBgImg.url" :alt="lightBgImg.name" />
+            <div class="fq-help">浅色 base64：{{ lightBgImg.b64.length }} 字符</div>
+            <div class="fq-actions">
+              <button class="fq-btn" type="button" @click="copyBgBase64('light')">{{ copiedBg === 'light' ? '已复制 base64' : '复制 base64' }}</button>
+            </div>
+          </div>
+          <div v-if="darkBgImg" class="fq-field fq-grow">
+            <img class="fq-bg-preview" :src="darkBgImg.url" :alt="darkBgImg.name" />
+            <div class="fq-help">深色 base64：{{ darkBgImg.b64.length }} 字符</div>
+            <div class="fq-actions">
+              <button class="fq-btn" type="button" @click="copyBgBase64('dark')">{{ copiedBg === 'dark' ? '已复制 base64' : '复制 base64' }}</button>
+            </div>
+          </div>
         </div>
         <div class="fq-help">
           不需要让 AI 输出 base64：用 DeepSeek 生成配色与结构后，在这里直接选择背景图片即可；单张图解码后不得超过 16MB，
