@@ -79,43 +79,84 @@ function drawTomato(ctx, x, y, r, rot, alpha) {
   ctx.translate(x, y)
   ctx.rotate(rot)
   ctx.globalAlpha = alpha
-  ctx.shadowColor = 'rgba(244, 67, 54, 0.65)'
-  ctx.shadowBlur = r * 2.2
 
-  const body = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.12, 0, 0, r * 1.05)
-  body.addColorStop(0, '#ff9a76')
-  body.addColorStop(0.45, '#ff5a3c')
-  body.addColorStop(1, '#d32f2f')
+  // 柔和番茄红色光晕
+  ctx.shadowColor = 'rgba(255, 82, 60, 0.55)'
+  ctx.shadowBlur = r * 2
+  ctx.shadowOffsetY = r * 0.35
+
+  // 圆润饱满的番茄轮廓（顶部微凹、两侧略鼓）
   ctx.beginPath()
-  ctx.ellipse(0, r * 0.08, r, r * 0.94, 0, 0, Math.PI * 2)
+  ctx.moveTo(0, -r * 0.84)
+  ctx.bezierCurveTo(r * 0.5, -r * 1.04, r * 1.04, -r * 0.56, r * 1.02, r * 0.08)
+  ctx.bezierCurveTo(r * 1.0, r * 0.72, r * 0.56, r * 1.04, 0, r * 1.02)
+  ctx.bezierCurveTo(-r * 0.56, r * 1.04, -r * 1.0, r * 0.72, -r * 1.02, r * 0.08)
+  ctx.bezierCurveTo(-r * 1.04, -r * 0.56, -r * 0.5, -r * 1.04, 0, -r * 0.84)
+  ctx.closePath()
+
+  const body = ctx.createRadialGradient(-r * 0.38, -r * 0.44, r * 0.08, 0, r * 0.08, r * 1.22)
+  body.addColorStop(0, '#ffb39a')
+  body.addColorStop(0.28, '#ff7a55')
+  body.addColorStop(0.62, '#f44336')
+  body.addColorStop(0.88, '#d92e25')
+  body.addColorStop(1, '#b71c1c')
   ctx.fillStyle = body
   ctx.fill()
 
+  // 底部暗部弧线增强立体感
   ctx.shadowBlur = 0
-  ctx.globalAlpha = alpha * 0.45
+  ctx.shadowOffsetY = 0
+  ctx.globalAlpha = alpha * 0.28
   ctx.beginPath()
-  ctx.ellipse(-r * 0.34, -r * 0.24, r * 0.28, r * 0.18, -0.5, 0, Math.PI * 2)
+  ctx.ellipse(r * 0.2, r * 0.66, r * 0.62, r * 0.24, 0.12, 0, Math.PI * 2)
+  ctx.fillStyle = '#8e0000'
+  ctx.fill()
+
+  // 高光：一个弯月形 + 小光点
+  ctx.globalAlpha = alpha * 0.62
+  ctx.beginPath()
+  ctx.ellipse(-r * 0.34, -r * 0.36, r * 0.34, r * 0.18, -0.62, 0, Math.PI * 2)
+  ctx.fillStyle = '#ffffff'
+  ctx.fill()
+  ctx.globalAlpha = alpha * 0.5
+  ctx.beginPath()
+  ctx.ellipse(-r * 0.12, -r * 0.56, r * 0.12, r * 0.06, -0.3, 0, Math.PI * 2)
   ctx.fillStyle = '#ffffff'
   ctx.fill()
 
-  // 顶部绿叶
+  // 绿色五角萼片 + 果蒂
   ctx.globalAlpha = alpha
-  ctx.fillStyle = '#43a047'
+  ctx.shadowColor = 'rgba(46, 125, 50, 0.35)'
+  ctx.shadowBlur = r * 0.8
+  ctx.shadowOffsetY = r * 0.12
+  const leafGrad = ctx.createRadialGradient(0, -r * 0.92, 0, 0, -r * 0.8, r * 0.95)
+  leafGrad.addColorStop(0, '#7cb342')
+  leafGrad.addColorStop(0.55, '#4caf50')
+  leafGrad.addColorStop(1, '#2e7d32')
+  ctx.fillStyle = leafGrad
   ctx.save()
-  ctx.translate(0, -r * 0.74)
+  ctx.translate(0, -r * 0.78)
   for (let i = 0; i < 5; i++) {
     ctx.save()
-    ctx.rotate((i - 2) * 0.62)
+    ctx.rotate((i - 2) * 0.58)
+    const len = i === 2 ? r * 0.72 : r * 0.64
     ctx.beginPath()
-    ctx.ellipse(r * 0.42, 0, r * 0.46, r * 0.15, 0, 0, Math.PI * 2)
+    ctx.moveTo(0, -r * 0.1)
+    ctx.quadraticCurveTo(r * 0.16, -r * 0.42, len, r * 0.02)
+    ctx.quadraticCurveTo(r * 0.24, r * 0.2, 0, r * 0.12)
+    ctx.closePath()
     ctx.fill()
     ctx.restore()
   }
-  // 果蒂
-  ctx.fillStyle = '#2e7d32'
+  // 果蒂小弯茎
+  ctx.shadowBlur = 0
+  ctx.strokeStyle = '#33691e'
+  ctx.lineWidth = Math.max(1.2, r * 0.16)
+  ctx.lineCap = 'round'
   ctx.beginPath()
-  ctx.ellipse(0, -r * 0.18, r * 0.1, r * 0.28, 0, 0, Math.PI * 2)
-  ctx.fill()
+  ctx.moveTo(0, -r * 0.06)
+  ctx.quadraticCurveTo(r * 0.08, -r * 0.42, r * 0.24, -r * 0.5)
+  ctx.stroke()
   ctx.restore()
 
   ctx.restore()
@@ -142,20 +183,20 @@ function drawMote(ctx, x, y, r, alpha, color) {
 
 function spawnTrail(x, y) {
   if (particles.length > 200) particles.shift()
-  const tomato = Math.random() < 0.38
+  const tomato = Math.random() < 0.42
   particles.push({
     x,
     y,
-    vx: rand(-26, 26),
-    vy: rand(-36, 4),
-    gravity: tomato ? 95 : -8,
-    r: tomato ? rand(3.2, 6) : rand(1.6, 3),
+    vx: rand(-24, 24),
+    vy: rand(-32, 2),
+    gravity: tomato ? 90 : -8,
+    r: tomato ? rand(2.2, 4) : rand(1.4, 2.6),
     life: 0,
     maxLife: tomato ? rand(0.9, 1.5) : rand(0.7, 1.2),
     rot: rand(0, Math.PI * 2),
-    vr: rand(-2, 2),
+    vr: rand(-2.2, 2.2),
     tomato,
-    alpha: tomato ? rand(0.55, 0.85) : rand(0.4, 0.7)
+    alpha: tomato ? rand(0.55, 0.82) : rand(0.38, 0.66)
   })
 }
 
@@ -164,21 +205,21 @@ function spawnBurst(x, y) {
   for (let i = 0; i < count; i++) {
     if (particles.length > 220) particles.shift()
     const angle = rand(0, Math.PI * 2)
-    const speed = rand(90, 300)
-    const tomato = i < 12 || Math.random() < 0.5
+    const speed = rand(80, 260)
+    const tomato = i < 13 || Math.random() < 0.45
     particles.push({
       x: x + rand(-4, 4),
       y: y + rand(-4, 4),
       vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - rand(30, 90),
-      gravity: rand(210, 330),
-      r: tomato ? rand(4.5, 9.5) : rand(2, 3.6),
+      vy: Math.sin(angle) * speed - rand(26, 80),
+      gravity: rand(200, 310),
+      r: tomato ? rand(3.2, 6.4) : rand(1.6, 2.8),
       life: 0,
-      maxLife: tomato ? rand(0.9, 1.6) : rand(0.6, 1.1),
+      maxLife: tomato ? rand(0.9, 1.55) : rand(0.6, 1.05),
       rot: rand(0, Math.PI * 2),
       vr: rand(-6, 6),
       tomato,
-      alpha: tomato ? rand(0.75, 1) : rand(0.5, 0.85)
+      alpha: tomato ? rand(0.78, 1) : rand(0.45, 0.8)
     })
   }
 }
@@ -219,7 +260,7 @@ function stepFx(dt, time) {
     const twinkle = 0.72 + Math.sin(time * p.sway + p.phase) * 0.28
     const a = p.alpha * twinkle
     if (p.tomato) {
-      drawTomato(ctx, p.x, p.y, p.r * 1.25, p.rot, a)
+      drawTomato(ctx, p.x, p.y, p.r * 0.82, p.rot, a)
     } else {
       drawMote(ctx, p.x, p.y, p.r * 0.7, a)
     }
