@@ -3,6 +3,16 @@ import { defineConfig } from 'vitepress'
 const base = process.env.BASE_PATH || '/FQHouseOH-Resources/'
 const repo = process.env.GITHUB_REPOSITORY || 'crazypig321/FQHouseOH-Resources'
 
+function tokenize(text: string): string[] {
+  const tokens: string[] = []
+  const re = /[\u3400-\u4dbf\u4e00-\u9fff]|[A-Za-z0-9_]+/g
+  let m: RegExpExecArray | null
+  while ((m = re.exec(text)) !== null) {
+    tokens.push(m[0].toLowerCase())
+  }
+  return tokens
+}
+
 const resourceTypes = [
   { key: 'book-source', label: 'Legado 书源' },
   { key: 'theme', label: '阅读主题' },
@@ -104,6 +114,11 @@ export default defineConfig({
     search: {
       provider: 'local',
       options: {
+        miniSearch: {
+          options: {
+            tokenize
+          }
+        },
         translations: {
           button: { buttonText: '搜索文档', buttonAriaLabel: '搜索文档' },
           modal: {
