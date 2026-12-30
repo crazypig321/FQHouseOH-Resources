@@ -62,6 +62,8 @@ const issueUrl = ref('')
 const issuePrefilled = ref(true)
 const issueCopied = ref(false)
 const issueOpened = ref(false)
+const issueTooLarge = ref(false)
+const issuePayloadSize = ref(0)
 
 watch(type, () => {
   payloadText.value = ''
@@ -73,6 +75,8 @@ watch(type, () => {
   result.value = null
   issueContent.value = ''
   issueOpened.value = false
+  issueTooLarge.value = false
+  issuePayloadSize.value = 0
   revokeBgUrl(lightBgImg.value)
   revokeBgUrl(darkBgImg.value)
   lightBgImg.value = null
@@ -88,6 +92,8 @@ watch(submitMode, () => {
   issueContent.value = ''
   issueOpened.value = false
   issueCopied.value = false
+  issueTooLarge.value = false
+  issuePayloadSize.value = 0
 })
 
 function useSample() {
@@ -487,11 +493,15 @@ function parseRepoInput() {
   return { owner: repoMatch[1], repoName: repoMatch[2] }
 }
 
+const ISSUE_BODY_LIMIT = 60000
+
 async function prepareIssue() {
   issueContent.value = ''
   issueUrl.value = ''
   issueCopied.value = false
   issueOpened.value = false
+  issueTooLarge.value = false
+  issuePayloadSize.value = 0
   const ok = await runValidate()
   if (!ok) return false
   const repo = parseRepoInput()
@@ -501,30 +511,62 @@ async function prepareIssue() {
   }
   const m = buildMeta()
   const typeKey = type.value
-  const lines = []
-  lines.push('## 资源投稿（网页生成）', '')
-  lines.push(`- 资源类型：\`${typeKey}\`（${typeDef.value.label}）`)
-  lines.push(`- 资源 id：\`${m.id}\``)
-  lines.push(`- 资源名称：${m.name}`)
-  lines.push(`- 作者：${m.author}`)
-  lines.push(`- 许可：${m.license}`)
-  lines.push(`- 版本：${m.version}`)
-  lines.push(`- 标签：${(m.tags || []).join('、') || '（无）'}`)
-  lines.push(`- AI 生成：${m.aiGenerated ? '是' : '否'}`)
-  lines.push('')
-  lines.push('### meta.json', '', '```json', JSON.stringify(m, null, 2), '```', '')
+  const headerLines = []
+  headerLines.push('## 资源投稿（网页生成）', '')
+  headerLines.push(`- 资源类型：\`${typeKey}\`（${typeDef.value.label}）`)
+  headerLines.push(`- 资源 id：\`${m.id}\``)
+  headerLines.push(`- 资源名称：${m.name}`)
+  headerLines.push(`- 作者：${m.author}`)
+  headerLines.push(`- 许可：${m.license}`)
+  headerLines.push(`- 版本：${m.version}`)
+  headerLines.push(`- 标签：${(m.tags || []).join('、') || '（无）'}`)
+  headerLines.push(`- AI 生成：${m.aiGenerated ? '是' : '否'}`)
+  headerLines.push('')
+  headerLines.push('### meta.json', '', '```json', JSON.stringify(m, null, 2), '```', '')
+
+  let payloadSection = []
+  let payloadSize = 0
   if (typeKey === 'font') {
     const info = fontFileInfo.value
-    lines.push('### 字体文件', '')
-    lines.push(`- 文件名：\`${m.font.file}\`（${(info ? info.size / 1024 / 1024 : 0).toFixed(2)} MB，${m.font.format.toUpperCase()}）`)
-    lines.push('- 请将字体文件直接拖拽到本 Issue 的编辑框中上传，或将下载链接 / 网盘链接粘贴在下方：', '', '<在此粘贴下载链接，或拖拽字体文件到编辑框>', '')
+    payloadSize = info ? info.size : 0
+    payloadSection.push('### 字体文件', '')
+    payloadSection.push(`- 文件名：\`${m.font.file}\`（${(payloadSize / 1024 / 1024).toFixed(2)} MB，${m.font.format.toUpperCase()}）`)
+    payloadSection.push('- 请将字体文件直接拖拽到本 Issue 的编辑框中上传，或将下载链接 / 网盘链接粘贴在下方：', '', '<在此粘贴下载链接，或拖拽字体文件到编辑框>', '')
   } else {
     const payloadText = (await resolvePayloadText()).trim()
-    lines.push(`### 载荷内容（${typeDef.value.payloadFile}）`, '', '```json', payloadText, '```', '')
+    payloadSize = payloadText.length
+    payloadSection.push(`### 载荷内容（${typeDef.value.payloadFile}）`, '', '```json', payloadText, '```', '')
   }
-  lines.push('### 使用说明 / 测试情况', '', m.notes || m.description || '（无）', '')
-  lines.push('### 自检', '', '- [x] 已通过网页端格式与密钥校验（由网页投稿工具生成）', '- [x] 不含任何密钥、Token、Cookie、账号密码', '- [ ] 已在 FQHouseOH 中按导入说明实测可用')
-  const body = lines.join('\n')
+
+  const tailLines = []
+  tailLines.push('### 使用说明 / 测试情况', '', m.notes || m.description || '（无）', '')
+  tailLines.push('### 自检', '', '- [x] 已通过网页端格式与密钥校验（由网页投稿工具生成）', '- [x] 不含任何密钥、Token、Cookie、账号密码', '- [ ] 已在 FQHouseOH 中按导入说明实测可用')
+
+  let body = [...headerLines, ...payloadSection, ...tailLines].join('\n')
+  issuePayloadSize.value = payloadSize
+
+  if (body.length > ISSUE_BODY_LIMIT) {
+    issueTooLarge.value = true
+    const compactPayload = typeKey === 'font'
+      ? payloadSection
+      : [
+          `### 载荷文件（${typeDef.value.payloadFile}）`,
+          '',
+          `载荷共 ${payloadSize} 字符，超过 GitHub Issue 正文 65536 字符上限，已自动省略正文。`,
+          '- 请将载荷文件保存为 `' + typeDef.value.payloadFile + '` 后直接拖拽到本 Issue 编辑框上传，或上传到网盘 / GitHub 并提供下载链接：',
+          '',
+          '<在此拖拽文件或粘贴载荷下载链接>',
+          ''
+        ]
+    body = [
+      '## 资源投稿（网页生成 · 载荷较大）',
+      '',
+      ...headerLines.slice(1),
+      ...compactPayload,
+      ...tailLines
+    ].join('\n')
+  }
+
   issueContent.value = body
   const title = `[资源投稿] ${typeKey}/${m.id} - ${m.name}`
   const baseUrl = `https://github.com/${repo.owner}/${repo.repoName}/issues/new`
@@ -832,6 +874,11 @@ onMounted(() => {
       </div>
 
       <template v-if="submitMode === 'issue'">
+        <div v-if="issueTooLarge" class="fq-warnings">
+          <strong>载荷较大：</strong>当前载荷约 {{ issuePayloadSize.toLocaleString() }} 字符，加上 meta.json 会超过 GitHub Issue 正文 65536 字符上限。
+          已自动生成<strong>精简版 Issue 正文</strong>（不含载荷正文），请将载荷文件拖拽到 Issue 编辑框上传或粘贴下载链接；
+          更推荐改用「方式一：自动创建 PR」或本地 `npm run submit`（GitHub CLI）提交。
+        </div>
         <div v-if="issueOpened" class="fq-result">
           <strong>已打开 GitHub Issue 页面。</strong>
           请在已登录 GitHub 的标签页中检查内容并点击 <em>Submit new issue</em>。
