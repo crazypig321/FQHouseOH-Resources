@@ -208,6 +208,24 @@ function validateThemePayload(data, errors) {
       if (idx === 4 && (!family || family.trim().length === 0)) {
         errors.push(`${p}.${mode}FontIndex=4（系统字体）时必须填写 ${mode}SystemFontFamily`)
       }
+      for (const key of ['HeaderOffset', 'FooterOffset']) {
+        const ov = theme[`${mode}${key}On`]
+        if (ov !== undefined && typeof ov !== 'boolean') {
+          errors.push(`${p}.${mode}${key}On 必须是布尔值`)
+        }
+        const v = theme[`${mode}${key}`]
+        if (v !== undefined && (!Number.isInteger(v) || v < -20 || v > 20)) {
+          errors.push(`${p}.${mode}${key} 必须是 -20~20 的整数（单位 vp）`)
+        }
+      }
+      const sideOn = theme[`${mode}SideAvoidOn`]
+      if (sideOn !== undefined && typeof sideOn !== 'boolean') {
+        errors.push(`${p}.${mode}SideAvoidOn 必须是布尔值`)
+      }
+      const sideAvoid = theme[`${mode}SideAvoid`]
+      if (sideAvoid !== undefined && (!Number.isInteger(sideAvoid) || sideAvoid < 0 || sideAvoid > 60)) {
+        errors.push(`${p}.${mode}SideAvoid 必须是 0~60 的整数（单位 vp）`)
+      }
       const bg = theme[`${mode}BgData`]
       if (typeof bg === 'string' && bg.length > 0) {
         if (!/^[A-Za-z0-9+/=\r\n]+$/.test(bg)) {

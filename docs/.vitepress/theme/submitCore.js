@@ -342,6 +342,20 @@ function validateTheme(data, errors) {
       if (fi === 4 && (typeof theme[`${mode}SystemFontFamily`] !== 'string' || !theme[`${mode}SystemFontFamily`].trim())) {
         errors.push(`${p}.${mode}FontIndex=4 时必须填写 ${mode}SystemFontFamily`)
       }
+      for (const key of ['HeaderOffset', 'FooterOffset']) {
+        const ov = theme[`${mode}${key}On`]
+        if (ov !== undefined && typeof ov !== 'boolean') errors.push(`${p}.${mode}${key}On 必须为布尔值`)
+        const v = theme[`${mode}${key}`]
+        if (v !== undefined && (!Number.isInteger(v) || v < -20 || v > 20)) {
+          errors.push(`${p}.${mode}${key} 必须为 -20~20 的整数（单位 vp）`)
+        }
+      }
+      const sideOn = theme[`${mode}SideAvoidOn`]
+      if (sideOn !== undefined && typeof sideOn !== 'boolean') errors.push(`${p}.${mode}SideAvoidOn 必须为布尔值`)
+      const sideAvoid = theme[`${mode}SideAvoid`]
+      if (sideAvoid !== undefined && (!Number.isInteger(sideAvoid) || sideAvoid < 0 || sideAvoid > 60)) {
+        errors.push(`${p}.${mode}SideAvoid 必须为 0~60 的整数（单位 vp）`)
+      }
       if (theme[`${mode}CustomFontId`] !== undefined && theme[`${mode}CustomFontId`] !== '') {
         errors.push(`${p}.${mode}CustomFontId 必须留空或省略（主题不携带自定义字体）`)
       }

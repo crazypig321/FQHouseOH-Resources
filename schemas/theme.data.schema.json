@@ -46,6 +46,8 @@
       ]
     },
     "fontIndex": { "enum": [-1, 0, 1, 2, 4] },
+    "pageZoneOffset": { "type": "integer", "minimum": -20, "maximum": 20 },
+    "sideAvoid": { "type": "integer", "minimum": 0, "maximum": 60 },
     "bgData": { "type": "string", "minLength": 1, "maxLength": 23000000 },
     "theme": {
       "type": "object",
@@ -66,6 +68,12 @@
         "lightCustomFontId": { "type": "string", "maxLength": 0 },
         "lightSystemFontFamily": { "type": "string", "maxLength": 64 },
         "lightLineHeight": { "$ref": "#/definitions/lineHeight" },
+        "lightHeaderOffsetOn": { "type": "boolean" },
+        "lightHeaderOffset": { "$ref": "#/definitions/pageZoneOffset" },
+        "lightFooterOffsetOn": { "type": "boolean" },
+        "lightFooterOffset": { "$ref": "#/definitions/pageZoneOffset" },
+        "lightSideAvoidOn": { "type": "boolean" },
+        "lightSideAvoid": { "$ref": "#/definitions/sideAvoid" },
         "lightDialogue": { "$ref": "#/definitions/dialogue" },
         "lightBgData": { "$ref": "#/definitions/bgData" },
         "darkBgColor": { "$ref": "#/definitions/emptyColor" },
@@ -75,6 +83,12 @@
         "darkCustomFontId": { "type": "string", "maxLength": 0 },
         "darkSystemFontFamily": { "type": "string", "maxLength": 64 },
         "darkLineHeight": { "$ref": "#/definitions/lineHeight" },
+        "darkHeaderOffsetOn": { "type": "boolean" },
+        "darkHeaderOffset": { "$ref": "#/definitions/pageZoneOffset" },
+        "darkFooterOffsetOn": { "type": "boolean" },
+        "darkFooterOffset": { "$ref": "#/definitions/pageZoneOffset" },
+        "darkSideAvoidOn": { "type": "boolean" },
+        "darkSideAvoid": { "$ref": "#/definitions/sideAvoid" },
         "darkDialogue": { "$ref": "#/definitions/dialogue" },
         "darkBgData": { "$ref": "#/definitions/bgData" }
       }

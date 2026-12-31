@@ -149,7 +149,7 @@ function resetPrompt() {
         生成标准与字段限制见对应类型的「资源标准」。
       </p>
       <p v-if="current.type === 'theme'" class="fq-ok">
-        主题支持背景图：可在提示词末尾填入浅色/深色背景图 base64（对应 lightBgData / darkBgData）；
+        主题支持背景图（lightBgData / darkBgData）与版面参数（眉页/眉脚偏移 -20~20vp、正文左右避让 0~60vp，开关为 false 时跟随全局）；
         更推荐让 DeepSeek 只生成配色与结构，然后到「网页投稿」选择 theme 后直接上传背景图片，页面会自动转 base64 合并进主题文件。
       </p>
       <div class="fq-field">

@@ -289,6 +289,11 @@ function themePreviewStyle(theme, mode) {
     lineHeight: String(lineHeight),
     fontFamily: themeFontFamily(theme, mode)
   }
+  if (theme[`${mode}SideAvoidOn`] === true) {
+    const avoid = Number(theme[`${mode}SideAvoid`]) || 0
+    style.paddingLeft = `${16 + avoid}px`
+    style.paddingRight = `${16 + avoid}px`
+  }
   const bgData = theme[`${mode}BgData`]
   if (typeof bgData === 'string' && bgData.length > 0) {
     style.backgroundImage = `url("data:${detectImageMime(bgData)};base64,${bgData}")`
@@ -347,6 +352,22 @@ function themeDlgSummary(theme, mode) {
   if (dlg.underlineOn) parts.push('下划线')
   if (dlg.fontColorOn) parts.push('字色')
   return `对话高亮：${parts.join(' + ') || '覆盖'}`
+}
+
+function fmtVp(n) {
+  const v = Number(n) || 0
+  return `${v > 0 ? '+' : ''}${v}vp`
+}
+
+function themeLayoutSummary(theme, mode) {
+  if (!theme) return ''
+  const headerOn = theme[`${mode}HeaderOffsetOn`] === true
+  const footerOn = theme[`${mode}FooterOffsetOn`] === true
+  const sideOn = theme[`${mode}SideAvoidOn`] === true
+  const header = headerOn ? `眉页 ${fmtVp(theme[`${mode}HeaderOffset`])}` : '眉页跟随全局'
+  const footer = footerOn ? `眉脚 ${fmtVp(theme[`${mode}FooterOffset`])}` : '眉脚跟随全局'
+  const side = sideOn ? `左右避让 ${Number(theme[`${mode}SideAvoid`]) || 0}vp` : '左右避让跟随全局'
+  return `${header} · ${footer} · ${side}`
 }
 
 async function copyUrl(r) {
@@ -550,6 +571,7 @@ onMounted(async () => {
               <strong>{{ mode === 'light' ? '浅色模式' : '深色模式' }}</strong>
               <span>{{ themeFontSummary(themePreviewTheme, mode) }}</span>
               <span>{{ themeDlgSummary(themePreviewTheme, mode) }}</span>
+              <span>{{ themeLayoutSummary(themePreviewTheme, mode) }}</span>
               <span v-if="themePreviewTheme && themePreviewTheme[mode + 'BgData']">已内嵌背景图</span>
             </div>
           </div>

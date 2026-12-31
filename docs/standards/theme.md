@@ -35,6 +35,12 @@
 | `lightFontIndex` / `darkFontIndex` | number | `-1` / `0` / `1` / `2` / `4` | `-1` 跟随全局；`0` 系统、`1` 书宋、`2` 黑体、`4` 系统字体族 |
 | `lightSystemFontFamily` / `darkSystemFontFamily` | string | ≤64 字 | 仅字体档 `4` 时生效且必填（系统字体族名） |
 | `lightLineHeight` / `darkLineHeight` | number | `0` 或 `1.2~2.6` | `0` = 跟随全局行距 |
+| `lightHeaderOffsetOn` / `darkHeaderOffsetOn` | boolean | 默认 `false` | 眉页上下偏移开关：`false` = 跟随全局阅读设置；`true` = 使用本主题的 `*HeaderOffset` |
+| `lightHeaderOffset` / `darkHeaderOffset` | number | `-20~20` 整数（vp） | 眉页上下偏移，正值向下；仅对应 `*HeaderOffsetOn=true` 时生效 |
+| `lightFooterOffsetOn` / `darkFooterOffsetOn` | boolean | 默认 `false` | 眉脚上下偏移开关：`false` = 跟随全局；`true` = 使用本主题的 `*FooterOffset` |
+| `lightFooterOffset` / `darkFooterOffset` | number | `-20~20` 整数（vp） | 眉脚上下偏移，正值向下；仅对应 `*FooterOffsetOn=true` 时生效 |
+| `lightSideAvoidOn` / `darkSideAvoidOn` | boolean | 默认 `false` | 正文左右避让开关：`false` = 跟随全局；`true` = 使用本主题的 `*SideAvoid` |
+| `lightSideAvoid` / `darkSideAvoid` | number | `0~60` 整数（vp） | 正文左右避让距离，叠加在基础左右边距上，正值让正文左右向内收；仅对应 `*SideAvoidOn=true` 时生效 |
 | `lightDialogue` / `darkDialogue` | object | 见下表 | 对话高亮配置 |
 | `lightBgData` / `darkBgData` | string | base64，解码后 ≤ 16MB | 内嵌背景图（jpg/png 等）；可选 |
 
@@ -51,7 +57,7 @@
 | `underlineStyle` | number | 下划线线型：`0` 实线 / `1` 双线 / `2` 点线 / `3` 虚线 / `4` 波浪线 |
 | `color` | string | `#RRGGBB` 或 `#AARRGGBB`（含透明度），`override=true` 时不能为空 |
 
-硬性限制：`themes` ≤ 20；单主题背景图解码后 ≤ 16MB；颜色必须为合法十六进制；`fontIndex=4` 必须提供对应 `*SystemFontFamily`。
+硬性限制：`themes` ≤ 20；单主题背景图解码后 ≤ 16MB；颜色必须为合法十六进制；`fontIndex=4` 必须提供对应 `*SystemFontFamily`；眉页/眉脚偏移为 `-20~20` 整数，左右避让为 `0~60` 整数（单位 vp）。
 
 ## 2. 给大模型生成主题的提示词模板
 
@@ -71,12 +77,24 @@
       "lightFontSize": 0,
       "lightFontIndex": -1,
       "lightLineHeight": 0,
+      "lightHeaderOffsetOn": false,
+      "lightHeaderOffset": 0,
+      "lightFooterOffsetOn": false,
+      "lightFooterOffset": 0,
+      "lightSideAvoidOn": false,
+      "lightSideAvoid": 0,
       "lightDialogue": { "override": true, "bgOn": true, "underlineOn": false, "fontColorOn": false, "underlineStyle": 0, "color": "#RRGGBB" },
       "darkBgColor": "#RRGGBB",
       "darkFontColor": "#RRGGBB",
       "darkFontSize": 0,
       "darkFontIndex": -1,
       "darkLineHeight": 0,
+      "darkHeaderOffsetOn": false,
+      "darkHeaderOffset": 0,
+      "darkFooterOffsetOn": false,
+      "darkFooterOffset": 0,
+      "darkSideAvoidOn": false,
+      "darkSideAvoid": 0,
       "darkDialogue": { "override": true, "bgOn": true, "underlineOn": false, "fontColorOn": false, "underlineStyle": 0, "color": "#RRGGBB" }
     }
   ]
@@ -88,14 +106,16 @@
 3. 字号 / 行距保持 0（跟随全局），除非我特别指定 12~32 整数与 1.2~2.6；
 4. 字体档 fontIndex 只用 -1/0/1/2/4（4 需提供 *SystemFontFamily），不要使用 3，不要写 lightCustomFontId/darkCustomFontId；
 5. 对话高亮 override=true 时，bgOn/underlineOn/fontColorOn 至少开启一项，color 不能为空；否则只写 {"override": false}；
-6. 不要生成内嵌 base64 背景图（除非我提供图片 base64）；themes 数量按我的要求，默认 1 个；
-7. 只输出合法 JSON。
+6. 版面参数：HeaderOffsetOn / FooterOffsetOn 为布尔开关，false 跟随全局，true 时对应 HeaderOffset / FooterOffset 取 -20~20 整数（vp，正值向下）；SideAvoidOn 为布尔开关，false 跟随全局，true 时 SideAvoid 取 0~60 整数（vp，叠加正文基础左右边距，正值让正文左右向内收）；浅色与深色各自独立，未指定时全部为 false / 0；
+7. 不要生成内嵌 base64 背景图（除非我提供图片 base64）；themes 数量按我的要求，默认 1 个；
+8. 只输出合法 JSON。
 
 我的主题想法如下：
 - 主题名称：<填写，例如：水墨丹青>
 - 风格与氛围：<填写，例如：浅色宣纸底配墨色文字，深色墨夜配灰白文字>
 - 偏好配色（可选）：<填写，例如：浅色背景 #F6F1E7，强调色暖黄>
 - 字号/行距/字体偏好（可选）：<填写，留空则跟随全局>
+- 眉页/眉脚偏移与左右避让偏好（可选）：<填写，例如：浅色眉页 +4vp、深色跟随全局；或全部跟随全局>
 ```
 
 ## 3. 示例
@@ -134,6 +154,7 @@
 - [ ] 所有颜色均为 `#RRGGBB`（对话 `color` 可 `#AARRGGBB`），背景色与文字色对比度足够；
 - [ ] `fontIndex` 未使用 `3`；`fontIndex=4` 时提供了对应 `*SystemFontFamily`；
 - [ ] 未使用自定义字体 id；背景图 base64 解码 ≤ 16MB（如包含）；
+- [ ] 眉页/眉脚偏移为 `-20~20` 整数、左右避让为 `0~60` 整数；`*On=false` 时对应数值仍为 `0`（不生效但保持整洁）；
 - [ ] `npm run validate` 通过，并在 FQHouseOH 阅读主题页导入实测。
 
 ## 5. 导入到 FQHouseOH

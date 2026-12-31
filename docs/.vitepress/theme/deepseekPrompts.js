@@ -189,12 +189,24 @@ export const DEEPSEEK_PROMPTS = [
       "lightFontSize": 0,
       "lightFontIndex": -1,
       "lightLineHeight": 0,
+      "lightHeaderOffsetOn": false,
+      "lightHeaderOffset": 0,
+      "lightFooterOffsetOn": false,
+      "lightFooterOffset": 0,
+      "lightSideAvoidOn": false,
+      "lightSideAvoid": 0,
       "lightDialogue": { "override": true, "bgOn": true, "underlineOn": false, "fontColorOn": false, "underlineStyle": 0, "color": "#RRGGBB" },
       "darkBgColor": "#RRGGBB",
       "darkFontColor": "#RRGGBB",
       "darkFontSize": 0,
       "darkFontIndex": -1,
       "darkLineHeight": 0,
+      "darkHeaderOffsetOn": false,
+      "darkHeaderOffset": 0,
+      "darkFooterOffsetOn": false,
+      "darkFooterOffset": 0,
+      "darkSideAvoidOn": false,
+      "darkSideAvoid": 0,
       "darkDialogue": { "override": true, "bgOn": true, "underlineOn": false, "fontColorOn": false, "underlineStyle": 0, "color": "#RRGGBB" }
     }
   ]
@@ -210,15 +222,17 @@ export const DEEPSEEK_PROMPTS = [
 3. 字号 / 行距保持 0（跟随全局），除非我特别指定 12~32 整数与 1.2~2.6；
 4. 字体档 fontIndex 只用 -1/0/1/2/4（4 需提供 *SystemFontFamily），不要使用 3，不要写 lightCustomFontId/darkCustomFontId；
 5. 对话高亮 override=true 时，bgOn/underlineOn/fontColorOn 至少开启一项，color 不能为空；否则只写 {"override": false}；
-6. 背景图：若我在下方提供了浅色/深色背景图 base64，请把 base64 原样写入 lightBgData / darkBgData（不要改写、截断或加 data: 前缀），并保留对应的 lightBgColor / darkBgColor 作为兜底色；没有提供则不要输出这两个字段；单张图解码后不得超过 16MB；
-7. 若我未提供 base64，请只生成配色与结构，不要自行编造图片或 base64（背景图可稍后在投稿页上传图片自动合并）；
-8. themes 数量按我的要求，默认 1 个；只输出合法 JSON。
+6. 版面参数（眉页/眉脚/左右避让）：HeaderOffsetOn / FooterOffsetOn 为布尔值，false 表示跟随全局阅读设置；为 true 时对应 HeaderOffset / FooterOffset 取 -20~20 的整数（单位 vp，正值向下）；SideAvoidOn 为布尔值，false 表示跟随全局；为 true 时 SideAvoid 取 0~60 的整数（单位 vp，叠加在正文基础左右边距上，正值让正文左右向内收）。未指定时全部使用 false / 0，浅色与深色各自独立设置；
+7. 背景图：若我在下方提供了浅色/深色背景图 base64，请把 base64 原样写入 lightBgData / darkBgData（不要改写、截断或加 data: 前缀），并保留对应的 lightBgColor / darkBgColor 作为兜底色；没有提供则不要输出这两个字段；单张图解码后不得超过 16MB；
+8. 若我未提供 base64，请只生成配色与结构，不要自行编造图片或 base64（背景图可稍后在投稿页上传图片自动合并）；
+9. themes 数量按我的要求，默认 1 个；只输出合法 JSON。
 
 我的主题想法如下：
 - 主题名称：<填写，例如：水墨丹青>
 - 风格与氛围：<填写，例如：浅色宣纸底配墨色文字，深色墨夜配灰白文字>
 - 偏好配色（可选）：<填写，例如：浅色背景 #F6F1E7，强调色暖黄>
 - 字号/行距/字体偏好（可选）：<填写，留空则跟随全局>
+- 眉页/眉脚偏移与左右避让偏好（可选）：<填写，例如：浅色眉页 +4vp、深色跟随全局；或全部跟随全局>
 - 浅色背景图 base64（可选，不含 data: 前缀，没有就留空）：<填写或留空>
 - 深色背景图 base64（可选，不含 data: 前缀，没有就留空）：<填写或留空>`
   },
