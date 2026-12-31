@@ -1,0 +1,50 @@
+{
+  "schema": "fqhouse-community@1",
+  "generatedAt": "2026-12-31T09:25:20.161Z",
+  "repo": "crazypig321/FQHouseOH-Resources",
+  "categories": [
+    {
+      "name": "Announcements",
+      "slug": "announcements",
+      "emoji": ":mega:",
+      "description": "Updates from maintainers",
+      "isAnswerable": false
+    },
+    {
+      "name": "General",
+      "slug": "general",
+      "emoji": ":speech_balloon:",
+      "description": "Chat about anything and everything here",
+      "isAnswerable": false
+    },
+    {
+      "name": "Ideas",
+      "slug": "ideas",
+      "emoji": ":bulb:",
+      "description": "Share ideas for new features",
+      "isAnswerable": false
+    },
+    {
+      "name": "Polls",
+      "slug": "polls",
+      "emoji": ":ballot_box:",
+      "description": "Take a vote from the community",
+      "isAnswerable": false
+    },
+    {
+      "name": "Q&A",
+      "slug": "q-a",
+      "emoji": ":pray:",
+      "description": "Ask the community for help",
+      "isAnswerable": true
+    },
+    {
+      "name": "Show and tell",
+      "slug": "show-and-tell",
+      "emoji": ":raised_hands:",
+      "description": "Show off something you've made",
+      "isAnswerable": false
+    }
+  ],
+  "discussions": []
+}

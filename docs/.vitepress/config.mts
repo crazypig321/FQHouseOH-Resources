@@ -67,6 +67,7 @@ export default defineConfig({
       },
       { text: 'DeepSeek 生成', link: '/generate' },
       { text: '网页投稿', link: '/submit' },
+      { text: '社区', link: '/community' },
       { text: '投稿指南', link: '/guide/submitting' },
       {
         text: '导入到应用',

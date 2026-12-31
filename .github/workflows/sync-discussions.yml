@@ -1,0 +1,58 @@
+name: Sync community discussions
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  discussion:
+    types: [created, edited, deleted, category_changed, pinned, unpinned, locked, unlocked, answered, unanswered]
+  discussion_comment:
+    types: [created, edited, deleted]
+
+permissions:
+  contents: write
+  discussions: read
+  actions: write
+
+concurrency:
+  group: sync-community-discussions
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Sync discussions data
+        run: node scripts/sync-discussions.mjs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+
+      - name: Commit and dispatch Pages deploy
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add docs/public/community/discussions.json
+          if git diff --cached --quiet; then
+            echo "社区数据无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "chore: sync community discussions"
+          git push origin HEAD:main
+          curl -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/deploy.yml/dispatches" \
+            -d '{"ref":"main"}'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
