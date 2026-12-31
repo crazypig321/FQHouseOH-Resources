@@ -60,8 +60,17 @@ const categories = computed(() => {
   })
 })
 
+const GISCUS_TERM = 'FQHouseOH 社区留言板'
+
 const discussions = computed(() => {
-  return data.value && Array.isArray(data.value.discussions) ? data.value.discussions : []
+  const list = data.value && Array.isArray(data.value.discussions) ? data.value.discussions : []
+  // 过滤 giscus 生成的留言板讨论，避免混入常规帖子列表
+  return list.filter((d) => {
+    if (!d) return false
+    if (d.title === GISCUS_TERM) return false
+    if (typeof d.title === 'string' && (d.title.startsWith('/') || d.title.endsWith('.html'))) return false
+    return true
+  })
 })
 
 onMounted(async () => {
@@ -84,6 +93,9 @@ onMounted(async () => {
         <p>
           社区基于 <strong>GitHub Discussions</strong> 搭建：使用 GitHub 账号即可<strong>发帖、评论、回复与点赞</strong>，
           无需额外注册。欢迎分享阅读主题、书源、字体、AI 规则与朗读方案，交流使用技巧或反馈问题。
+        </p>
+        <p class="fq-help">
+          站内页面底部已嵌入评论框，可直接在本页留言评论；新开话题请点击「前往社区发帖」在 GitHub Discussions 选择分类发布。
         </p>
         <p class="fq-community-rule">
           社区仅用于学习与技术交流，请勿发布付费/商业广告、盗版内容、违法违规信息或他人隐私；遵守「使用须知与免责声明」。

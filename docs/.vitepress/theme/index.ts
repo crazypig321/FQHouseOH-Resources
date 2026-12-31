@@ -5,6 +5,7 @@ import ResourceSubmit from './ResourceSubmit.vue'
 import DeepSeekGenerator from './DeepSeekGenerator.vue'
 import DisclaimerModal from './DisclaimerModal.vue'
 import CommunityBoard from './CommunityBoard.vue'
+import GiscusComments from './GiscusComments.vue'
 import './custom.css'
 
 export default {
@@ -16,5 +17,6 @@ export default {
     app.component('DeepSeekGenerator', DeepSeekGenerator)
     app.component('DisclaimerModal', DisclaimerModal)
     app.component('CommunityBoard', CommunityBoard)
+    app.component('GiscusComments', GiscusComments)
   }
 }
