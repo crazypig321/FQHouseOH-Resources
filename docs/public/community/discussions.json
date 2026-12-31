@@ -1,6 +1,6 @@
 {
   "schema": "fqhouse-community@1",
-  "generatedAt": "2026-12-31T09:25:20.161Z",
+  "generatedAt": "2026-12-31T09:30:39.942Z",
   "repo": "crazypig321/FQHouseOH-Resources",
   "categories": [
     {
@@ -46,5 +46,25 @@
       "isAnswerable": false
     }
   ],
-  "discussions": []
+  "discussions": [
+    {
+      "number": 9,
+      "title": "欢迎来到 FQHouseOH 社区",
+      "url": "https://github.com/crazypig321/FQHouseOH-Resources/discussions/9",
+      "createdAt": "2026-12-31T09:30:16Z",
+      "updatedAt": "2026-12-31T09:30:16Z",
+      "upvoteCount": 1,
+      "category": {
+        "name": "Announcements",
+        "slug": "announcements",
+        "emoji": ":mega:"
+      },
+      "author": {
+        "login": "crazypig321",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/29396283?u=6bbac07e7763ff31edc538245cb4e73baf0a79ae&v=4"
+      },
+      "comments": 0,
+      "excerpt": "欢迎来到 FQHouseOH 鸿蒙版资源仓库 社区！ 这里基于 GitHub Discussions，使用 GitHub 账号即可发帖、评论、回复与点赞。 可以聊什么 分享你制作或发现的阅读主题、书源、字体、AI 规则、TTS 引擎配置、分角色朗读方案、正文替换规则 使用与导入技巧交流 资源站 / FQHouseOH 的功能建议与反馈 使用中遇到的问题求助（"
+    }
+  ]
 }
