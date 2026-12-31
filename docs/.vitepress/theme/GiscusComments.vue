@@ -10,8 +10,11 @@ const DISCUSSIONS_URL = `https://github.com/${REPO}/discussions/categories/gener
 const GISCUS_APP_URL = 'https://github.com/apps/giscus'
 
 const container = ref(null)
+const loaded = ref(false)
+const slow = ref(false)
 let themeObserver = null
 let themeTimer = 0
+let slowTimer = 0
 
 function currentTheme() {
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
@@ -57,8 +60,21 @@ function renderGiscus() {
   el.appendChild(s)
 }
 
+function onGiscusMessage(event) {
+  if (event.origin !== 'https://giscus.app') return
+  const data = event.data
+  if (data && typeof data === 'object' && data.giscus) {
+    loaded.value = true
+    slow.value = false
+  }
+}
+
 onMounted(() => {
   renderGiscus()
+  window.addEventListener('message', onGiscusMessage)
+  slowTimer = window.setTimeout(() => {
+    if (!loaded.value) slow.value = true
+  }, 8000)
   if (typeof MutationObserver !== 'undefined') {
     themeObserver = new MutationObserver(() => {
       if (themeTimer) clearTimeout(themeTimer)
@@ -69,8 +85,10 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('message', onGiscusMessage)
   if (themeObserver) themeObserver.disconnect()
   if (themeTimer) clearTimeout(themeTimer)
+  if (slowTimer) clearTimeout(slowTimer)
   if (container.value) container.value.innerHTML = ''
 })
 </script>
@@ -88,6 +106,14 @@ onBeforeUnmount(() => {
         <a class="fq-btn" :href="DISCUSSIONS_URL" target="_blank" rel="noreferrer">在 GitHub 查看留言讨论</a>
       </div>
     </div>
-    <div ref="container" class="fq-giscus-container"></div>
+    <div class="fq-giscus-container">
+      <div ref="container" class="fq-giscus-mount"></div>
+      <div v-if="slow && !loaded" class="fq-giscus-fallback">
+        <strong>评论组件加载较慢或 giscus.app 当前无法访问。</strong>
+        可稍等片刻或刷新重试；也可以直接前往
+        <a :href="DISCUSSIONS_URL" target="_blank" rel="noreferrer">GitHub 留言讨论</a>
+        发表评论。
+      </div>
+    </div>
   </section>
 </template>
