@@ -13,6 +13,7 @@ const activeType = ref(props.type || 'all')
 const expandedKey = ref('')
 const copiedKey = ref('')
 const copiedMirrorKey = ref('')
+const importedKey = ref('')
 const previews = ref({})
 const previewLoading = ref('')
 const themePreview = ref(null)
@@ -126,6 +127,38 @@ async function copyMirrorUrl(r) {
   setTimeout(() => {
     if (copiedMirrorKey.value === key) copiedMirrorKey.value = ''
   }, 2500)
+}
+
+function importDeepLink(r) {
+  if (!r.payload) return ''
+  const payload = {
+    s: 'import',
+    type: r.type,
+    id: r.id,
+    name: r.name,
+    url: mirrorUrl(r),
+    fallbackUrl: importUrl(r)
+  }
+  if (r.type === 'font') {
+    payload.file = r.payloadFile
+  }
+  return `fqhouse://open?d=${encodeURIComponent(JSON.stringify(payload))}`
+}
+
+function importToApp(r) {
+  const link = importDeepLink(r)
+  if (!link) return
+  const key = keyOf(r)
+  const a = document.createElement('a')
+  a.href = link
+  a.rel = 'noopener'
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  importedKey.value = key
+  setTimeout(() => {
+    if (importedKey.value === key) importedKey.value = ''
+  }, 6000)
 }
 
 function keyOf(r) {
@@ -401,9 +434,17 @@ onMounted(async () => {
           <div v-if="r.notes" class="fq-summary">{{ r.notes }}</div>
 
           <div class="fq-actions">
-            <a
+            <button
               v-if="r.payload"
               class="fq-btn is-primary"
+              type="button"
+              title="在鸿蒙设备浏览器中点击可唤起 FQHouseOH 并自动下载导入"
+              @click="importToApp(r)"
+            >一键导入 FQHouseOH</button>
+
+            <a
+              v-if="r.payload"
+              class="fq-btn"
               :href="payloadHref(r)"
               :download="r.payloadFile"
               target="_blank"
@@ -453,6 +494,11 @@ onMounted(async () => {
             <div style="margin-top: 4px">
               jsDelivr 镜像地址（GitHub Pages 访问较慢时使用），导入位置同上
             </div>
+          </div>
+
+          <div v-if="importedKey === keyOf(r)" class="fq-copy-url">
+            已尝试唤起 FQHouseOH（需已安装支持一键导入的新版本）。若未弹出打开应用提示：
+            请在鸿蒙设备浏览器中点击，或改用「下载资源文件 / 复制网络导入地址」手动导入。
           </div>
 
           <template v-if="expandedKey === keyOf(r)">
