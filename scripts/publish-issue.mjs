@@ -84,7 +84,7 @@ function parseIssueBody(body) {
   if (meta.type === 'font') {
     const fontUrl = extractFontUrl(body)
     if (!fontUrl) {
-      throw new Error('字体资源需要在 Issue 的「### 字体文件」段落中提供可直接下载的字体文件链接（可将字体文件拖拽上传到 Issue 正文，或粘贴直链；不支持需要打开网页的网盘链接）')
+      throw new Error('字体资源需要在 Issue 的「### 字体文件」段落中提供可直接下载的字体文件链接（GitHub Issue 附件不支持 .ttf/.otf/.ttc，请使用公开仓库 Raw / jsDelivr 等直链；不支持需要打开网页的网盘链接；或改用 PR / CLI 直接上传字体文件）')
     }
     return { meta, payload: null, fontUrl }
   }

@@ -105,7 +105,7 @@ npm run submit -- ai-rule/my-rule
 4. 失败则评论具体错误并打 `needs-fix` 标签，不产生任何提交。
 
 限制：
-- **字体资源**：需在 Issue 的「### 字体文件」段落提供可直接下载的字体文件链接（可直接把字体文件拖拽到 Issue 正文上传，或粘贴直链；网盘页面链接不支持），Actions 会自动下载、校验并发布；无链接时请手动合并或使用 PR / `npm run submit`；
+- **字体资源**：GitHub Issue 附件不支持 `.ttf/.otf/.ttc`，需在 Issue 的「### 字体文件」段落提供字体文件的**可直接下载直链**（如 GitHub/Gitee 公开仓库 Raw、jsDelivr 等；网盘页面链接不支持），Actions 会自动下载、校验并发布；更推荐字体直接用 PR（GitHub 网页上传文件 / Fork+PR）或本地 `npm run submit` 提交二进制文件；
 - **因超过 65536 字符被精简正文的大载荷**无法自动发布，仍需 PR / `npm run submit`（GitHub CLI）或维护者手动合并；
 - 只有维护者打标签 / 评论 `/publish` 才会触发，外部用户不能直接触发发布；
 - 自动发布直接提交 `main`（不经 PR），所以仅对已审核通过且校验通过的 Issue 使用；如需更稳妥可改为 PR 模式。

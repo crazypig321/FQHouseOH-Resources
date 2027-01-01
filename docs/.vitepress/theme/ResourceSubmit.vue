@@ -531,7 +531,7 @@ async function prepareIssue() {
     payloadSize = info ? info.size : 0
     payloadSection.push('### 字体文件', '')
     payloadSection.push(`- 文件名：\`${m.font.file}\`（${(payloadSize / 1024 / 1024).toFixed(2)} MB，${m.font.format.toUpperCase()}）`)
-    payloadSection.push('- 请将字体文件直接拖拽到本 Issue 的编辑框中上传，或将下载链接 / 网盘链接粘贴在下方：', '', '<在此粘贴下载链接，或拖拽字体文件到编辑框>', '')
+    payloadSection.push('- GitHub Issue 附件不支持 .ttf/.otf/.ttc 字体文件，请在下方粘贴可直接下载的字体文件直链（如公开仓库 Raw、jsDelivr 等；不支持需打开网页的网盘链接）；有仓库写权限时也可改用「自动创建 PR」或本地 npm run submit 直接上传字体：', '', '<在此粘贴字体文件直链>', '')
   } else {
     const payloadText = (await resolvePayloadText()).trim()
     payloadSize = payloadText.length
