@@ -1,0 +1,21 @@
+﻿{
+  "schema": "fqhouse-resource@1",
+  "type": "font",
+  "id": "yuanlong",
+  "name": "元隆黑＋sleek（禁商用）",
+  "version": "1.0.0",
+  "description": "只可用于FQHouseOH项目看书使用，不可商用",
+  "author": "犬神志/消逝彼岸的风",
+  "tags": ["字体"],
+  "license": "EULA",
+  "updatedAt": "2027-01-01",
+  "aiGenerated": true,
+  "notes": "禁止商用；字体文件由投稿者提供，仅可用于 FQHouseOH 阅读使用。",
+  "font": {
+    "file": "YuanlongSleek.ttf",
+    "format": "ttf",
+    "family": "元隆黑＋sleek",
+    "language": "zh-CN",
+    "previewText": "春风又绿江南岸，明月何时照我还"
+  }
+}
