@@ -1,0 +1,53 @@
+{
+  "bookSourceName": "漫画人",
+  "bookSourceGroup": "漫画",
+  "bookSourceUrl": "https://m.1kkk.com",
+  "bookSourceType": 0,
+  "bookSourceComment": "漫画人移动版(m.1kkk.com)。搜索：服务端渲染HTML，title=关键词、page=页码(每页22条)；列表页无作者与最新章节，故 ruleSearch 两项留空。发现：dm5.ashx 分类接口(GET，tagid 为分类，pageindex 分页，JSON)；分类页自身分页是POST，此处改用该GET接口。详情：详情页含完整目录，兼容 detail-list-1 / detail-list-2 两种章节结构。正文：图片地址被压进 eval(function(p,a,c,k,e,d){...}) 打包脚本，用JS解包后按Legado要求输出 <img src=...>；注意必须是img标签，纯URL文本不会被渲染成图片。图片带签名(key/uk/hkey/t)且CDN校验Referer，header 已带站点根域。付费章节(次元币)与下架作品(提示全网搜索聚合)无图，未登录解析为空。目录顺序沿用站点默认(部分作品倒序)。",
+  "enabled": true,
+  "enabledExplore": true,
+  "header": "{\"Referer\":\"https://m.1kkk.com/\",\"User-Agent\":\"Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36\"}",
+  "loginUrl": "",
+  "searchUrl": "https://m.1kkk.com/search?title={{key}}&language=1&f=2&page={{page}}",
+  "exploreUrl": "热血::https://m.1kkk.com/dm5.ashx?action=getclasscomics&pageindex={{page}}&pagesize=10&categoryid=0&tagid=31&status=0&usergroup=0&pay=-1&areaid=0&sort=10&iscopyright=0&&冒险::https://m.1kkk.com/dm5.ashx?action=getclasscomics&pageindex={{page}}&pagesize=10&categoryid=0&tagid=2&status=0&usergroup=0&pay=-1&areaid=0&sort=10&iscopyright=0&&搞笑::https://m.1kkk.com/dm5.ashx?action=getclasscomics&pageindex={{page}}&pagesize=10&categoryid=0&tagid=37&status=0&usergroup=0&pay=-1&areaid=0&sort=10&iscopyright=0&&奇幻::https://m.1kkk.com/dm5.ashx?action=getclasscomics&pageindex={{page}}&pagesize=10&categoryid=0&tagid=14&status=0&usergroup=0&pay=-1&areaid=0&sort=10&iscopyright=0&&魔法::https://m.1kkk.com/dm5.ashx?action=getclasscomics&pageindex={{page}}&pagesize=10&categoryid=0&tagid=15&status=0&usergroup=0&pay=-1&areaid=0&sort=10&iscopyright=0&&萌系::https://m.1kkk.com/dm5.ashx?action=getclasscomics&pageindex={{page}}&pagesize=10&categoryid=0&tagid=21&status=0&usergroup=0&pay=-1&areaid=0&sort=10&iscopyright=0&&历史::https://m.1kkk.com/dm5.ashx?action=getclasscomics&pageindex={{page}}&pagesize=10&categoryid=0&tagid=4&status=0&usergroup=0&pay=-1&areaid=0&sort=10&iscopyright=0&&运动::https://m.1kkk.com/dm5.ashx?action=getclasscomics&pageindex={{page}}&pagesize=10&categoryid=0&tagid=34&status=0&usergroup=0&pay=-1&areaid=0&sort=10&iscopyright=0&&悬疑::https://m.1kkk.com/dm5.ashx?action=getclasscomics&pageindex={{page}}&pagesize=10&categoryid=0&tagid=17&status=0&usergroup=0&pay=-1&areaid=0&sort=10&iscopyright=0&&推理::https://m.1kkk.com/dm5.ashx?action=getclasscomics&pageindex={{page}}&pagesize=10&categoryid=0&tagid=33&status=0&usergroup=0&pay=-1&areaid=0&sort=10&iscopyright=0",
+  "ruleSearch": {
+    "bookList": "class.book-list@tag.li",
+    "name": "class.book-list-info-title@text",
+    "author": "",
+    "intro": "class.book-list-info-desc@text",
+    "kind": "class.book-list-info-bottom-item@text||class.book-list-info-bottom-right-font@text",
+    "lastChapter": "",
+    "bookUrl": "class.book-list-cover@tag.a@href",
+    "coverUrl": "class.book-list-cover-img@src"
+  },
+  "ruleExplore": {
+    "bookList": "$.UpdateComicItems[*]",
+    "name": "$.Title",
+    "author": "$.Author[0]",
+    "intro": "$.Content",
+    "kind": "$.Status@js:result=='1'?'已完结':'连载中'",
+    "lastChapter": "$.ShowLastPartName",
+    "bookUrl": "$.UrlKey@js:'/'+result+'/'",
+    "coverUrl": "$.ShowPicUrlB"
+  },
+  "ruleBookInfo": {
+    "init": "",
+    "name": "class.detail-main-info-title@text",
+    "author": "class.detail-main-info-author@text##^\\s*作者[：:]\\s*##",
+    "intro": "class.detail-desc@text",
+    "kind": "class.detail-main-info-class@text",
+    "coverUrl": "class.detail-main-cover@tag.img@src",
+    "tocUrl": "",
+    "lastChapter": "class.detail-list-title-2@text",
+    "wordCount": ""
+  },
+  "ruleToc": {
+    "chapterList": "-class.detail-list-select@tag.li",
+    "chapterName": "class.detail-list-2-info-title@text||tag.a.chapteritem@text",
+    "chapterUrl": "tag.a.chapteritem@href",
+    "updateTime": "class.detail-list-2-info-subtitle@text"
+  },
+  "ruleContent": {
+    "content": "@js:(function(){var s=result;var i=s.indexOf(\"eval(function(p,a,c,k,e,d)\");if(i<0)return \"\";var j=s.indexOf(\"</scr\"+\"ipt>\",i);var b=s.substring(i,j);var m=b.match(/}\\('([\\s\\S]*?)',(\\d+),(\\d+),'([\\s\\S]*?)'\\.split\\('\\|'\\)/);if(!m)return \"\";var p=m[1].replace(/\\\\'/g,\"'\").replace(/\\\\\\\\/g,\"\\\\\");var a=parseInt(m[2],10);var k=m[4].split(\"|\");function g(t){var n=0;for(var q=0;q<t.length;q++){var c=t.charCodeAt(q);var d=c>=48&&c<=57?c-48:(c>=97&&c<=122?c-87:c-29);n=n*a+d;}return n;}var out=p.replace(/\\b\\w+\\b/g,function(t){var n=g(t);return (n<k.length&&k[n])?k[n]:t;});var u=out.match(/https?:\\/\\/[^'\"]+/g);if(!u)return \"\";var r=[];for(var z=0;z<u.length;z++){r.push('<img src=\"'+u[z]+'\">');}return r.join(\"\\n\");})()"
+  }
+}

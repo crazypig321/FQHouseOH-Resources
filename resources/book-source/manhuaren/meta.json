@@ -1,0 +1,16 @@
+{
+  "schema": "fqhouse-resource@1",
+  "type": "book-source",
+  "id": "manhuaren",
+  "name": "漫画人",
+  "version": "1.0.0",
+  "description": "漫画书源",
+  "author": "crazypig321",
+  "tags": [
+    "书源",
+    "legado"
+  ],
+  "license": "MIT",
+  "updatedAt": "2027-01-02",
+  "aiGenerated": true
+}
