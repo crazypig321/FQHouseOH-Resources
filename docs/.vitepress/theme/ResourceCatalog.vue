@@ -26,6 +26,8 @@ const themePreviewTheme = computed(() => {
 const themePreviewLoading = ref('')
 const themePreviewError = ref('')
 const themeDataCache = {}
+const fontPreviewState = ref({})
+const loadedFontFamilies = new Set()
 
 const typeMap = computed(() => {
   const map = {}
@@ -66,7 +68,7 @@ function summaryText(r) {
     case 'theme':
       return `含 ${s.count || 0} 个主题${items ? '：' + items : ''} · ${s.dualMode ? '浅色/深色双模式齐备' : '单模式或混合模式'}`
     case 'font':
-      return `${s.family || ''} · ${String(s.format || '').toUpperCase()} · ${fmtSize(s.size)} · 预览：${s.previewText || ''}`
+      return `${s.family || ''} · ${String(s.format || '').toUpperCase()} · ${fmtSize(s.size)}`
     case 'ai-rule': {
       const kinds = (s.kinds || []).map((k) => (k === 'assign' ? '音色分配' : '识别规则')).join(' / ')
       return `含 ${s.count || 0} 条规则（${kinds}）${items ? '：' + items : ''}`
@@ -167,6 +169,57 @@ function keyOf(r) {
 
 function canPreview(r) {
   return r.payloadKind === 'json'
+}
+
+function fontPreviewKey(r) {
+  return `font_${r.type}_${r.id}`
+}
+
+function fontPreviewFamily(r) {
+  return `fqresfont_${String(r.id).replace(/[^A-Za-z0-9_-]/g, '_')}`
+}
+
+function fontPreviewStateOf(r) {
+  return fontPreviewState.value[fontPreviewKey(r)] || { status: 'idle', message: '' }
+}
+
+async function loadFontPreview(r) {
+  const key = fontPreviewKey(r)
+  if (!r.payload) {
+    fontPreviewState.value = {
+      ...fontPreviewState.value,
+      [key]: { status: 'error', message: '字体载荷文件缺失' }
+    }
+    return
+  }
+  const family = fontPreviewFamily(r)
+  if (loadedFontFamilies.has(family)) {
+    fontPreviewState.value = {
+      ...fontPreviewState.value,
+      [key]: { status: 'loaded', message: '' }
+    }
+    return
+  }
+  fontPreviewState.value = {
+    ...fontPreviewState.value,
+    [key]: { status: 'loading', message: '' }
+  }
+  try {
+    const face = new FontFace(family, `url("${payloadHref(r)}")`)
+    await face.load()
+    document.fonts.add(face)
+    loadedFontFamilies.add(family)
+    fontPreviewState.value = {
+      ...fontPreviewState.value,
+      [key]: { status: 'loaded', message: '' }
+    }
+  } catch (e) {
+    const msg = e && e.message ? e.message : String(e)
+    fontPreviewState.value = {
+      ...fontPreviewState.value,
+      [key]: { status: 'error', message: `字体预览加载失败：${msg}` }
+    }
+  }
 }
 
 async function togglePreview(r) {
@@ -451,6 +504,39 @@ onMounted(async () => {
           </div>
 
           <div v-if="summaryText(r)" class="fq-summary">{{ summaryText(r) }}</div>
+
+          <div v-if="r.type === 'font'" class="fq-font-preview">
+            <div
+              class="fq-font-preview-text"
+              :style="{
+                fontFamily: fontPreviewStateOf(r).status === 'loaded'
+                  ? `'${fontPreviewFamily(r)}', sans-serif`
+                  : 'inherit'
+              }"
+            >{{ r.summary.previewText || '（无预览文案）' }}</div>
+            <div class="fq-font-preview-foot">
+              <button
+                class="fq-btn"
+                type="button"
+                :disabled="fontPreviewStateOf(r).status === 'loading'"
+                @click="loadFontPreview(r)"
+              >{{
+                fontPreviewStateOf(r).status === 'loading'
+                  ? '加载字体预览…'
+                  : fontPreviewStateOf(r).status === 'loaded'
+                    ? '字体预览已加载'
+                    : fontPreviewStateOf(r).status === 'error'
+                      ? '重试字体预览'
+                      : '预览字体效果'
+              }}</button>
+              <span v-if="fontPreviewStateOf(r).status === 'error'" class="fq-font-preview-err">
+                {{ fontPreviewStateOf(r).message }}
+              </span>
+              <span v-else-if="fontPreviewStateOf(r).status === 'idle'" class="fq-help">
+                点击加载字体文件后按实际上传字体渲染（大字体需等待下载）
+              </span>
+            </div>
+          </div>
 
           <div v-if="r.notes" class="fq-summary">{{ r.notes }}</div>
 
