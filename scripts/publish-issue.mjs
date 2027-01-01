@@ -51,6 +51,20 @@ function extractSection(body, headingPattern) {
   return content
 }
 
+function extractFontUrl(body) {
+  const section = extractSection(body, '字体文件')
+  if (!section) return ''
+  const urls = section.match(/https?:\/\/[^\s<>()"'\]]+/g) || []
+  for (const raw of urls) {
+    const url = raw.replace(/[.,;!?]+$/, '')
+    // 排除示例/占位链接或明显不是文件下载的地址
+    if (!/example\.(com|org)|pan\.baidu\.com|lanzou|aliyundrive|123pan/i.test(url)) {
+      return url
+    }
+  }
+  return ''
+}
+
 function parseIssueBody(body) {
   const metaText = extractSection(body, 'meta\\.json')
   if (!metaText) throw new Error('未找到 `### meta.json` 段落的 JSON 内容')
@@ -64,11 +78,15 @@ function parseIssueBody(body) {
   if (!meta || typeof meta !== 'object' || Array.isArray(meta)) {
     throw new Error('meta.json 不是对象')
   }
-  if (meta.type === 'font') {
-    throw new Error('字体资源需上传字体二进制文件，无法从 Issue 正文自动发布，请手动合并或使用 PR / CLI 投稿')
-  }
   if (!TYPE_KEYS.includes(meta.type)) {
     throw new Error(`不支持的资源类型：${meta.type}`)
+  }
+  if (meta.type === 'font') {
+    const fontUrl = extractFontUrl(body)
+    if (!fontUrl) {
+      throw new Error('字体资源需要在 Issue 的「### 字体文件」段落中提供可直接下载的字体文件链接（可将字体文件拖拽上传到 Issue 正文，或粘贴直链；不支持需要打开网页的网盘链接）')
+    }
+    return { meta, payload: null, fontUrl }
   }
   if (!payloadText) {
     throw new Error('未找到 `### 载荷内容` 段落。载荷过大被精简时无法自动发布，请将载荷文件上传附件或链接后手动合并')
@@ -82,14 +100,46 @@ function parseIssueBody(body) {
   return { meta, payload }
 }
 
-function writeResource(meta, payload) {
+const FONT_FILE_MAX_BYTES = 30 * 1024 * 1024
+
+async function downloadFontFile(url) {
+  const res = await fetch(url, {
+    redirect: 'follow',
+    headers: { 'User-Agent': 'FQHouseOH-Resources-Bot' }
+  })
+  if (!res.ok) {
+    throw new Error(`字体文件下载失败：HTTP ${res.status}`)
+  }
+  const len = Number(res.headers.get('content-length') || 0)
+  if (len > FONT_FILE_MAX_BYTES) {
+    throw new Error(`字体文件超过 30MB 上限（Content-Length ${len}）`)
+  }
+  const buf = Buffer.from(await res.arrayBuffer())
+  if (buf.length === 0) throw new Error('字体文件内容为空')
+  if (buf.length > FONT_FILE_MAX_BYTES) {
+    throw new Error(`字体文件超过 30MB 上限（当前 ${(buf.length / 1024 / 1024).toFixed(1)} MB）`)
+  }
+  return buf
+}
+
+function writeResource(meta, payload, fontBuffer = null) {
   const type = meta.type
   const id = String(meta.id || '')
   if (!/^[a-z0-9][a-z0-9-]{1,47}$/.test(id)) {
     throw new Error('meta.id 格式不正确')
   }
+  let payloadName = 'data.json'
+  if (type === 'theme') {
+    payloadName = 'data.fqtheme'
+  } else if (type === 'font') {
+    const fontFile = meta.font && typeof meta.font.file === 'string' ? meta.font.file : ''
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}\.(ttf|otf|ttc)$/.test(fontFile)) {
+      throw new Error('meta.font.file 格式不正确')
+    }
+    if (!fontBuffer) throw new Error('缺少字体文件内容')
+    payloadName = fontFile
+  }
   const dir = path.join(RESOURCES_DIR, type, id)
-  const payloadName = type === 'theme' ? 'data.fqtheme' : 'data.json'
   const existed = fs.existsSync(dir)
   const backup = []
   if (existed) {
@@ -99,7 +149,11 @@ function writeResource(meta, payload) {
   }
   fs.mkdirSync(dir, { recursive: true })
   fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2) + '\n', 'utf8')
-  fs.writeFileSync(path.join(dir, payloadName), JSON.stringify(payload, null, 2) + '\n', 'utf8')
+  if (type === 'font') {
+    fs.writeFileSync(path.join(dir, payloadName), fontBuffer)
+  } else {
+    fs.writeFileSync(path.join(dir, payloadName), JSON.stringify(payload, null, 2) + '\n', 'utf8')
+  }
   const res = validateResource(type, id)
   if (res.errors.length > 0) {
     // 回滚写入
@@ -171,8 +225,15 @@ async function main() {
   }
 
   try {
-    const { meta, payload } = parseIssueBody(body)
-    const written = writeResource(meta, payload)
+    const parsed = parseIssueBody(body)
+    const meta = parsed.meta
+    const payload = parsed.payload
+    let fontBuffer = null
+    if (meta.type === 'font') {
+      console.log(`正在下载字体文件：${parsed.fontUrl}`)
+      fontBuffer = await downloadFontFile(parsed.fontUrl)
+    }
+    const written = writeResource(meta, payload, fontBuffer)
     if (written.warnings.length > 0) {
       console.log(`⚠ 警告 ${written.warnings.length} 条：`)
       for (const w of written.warnings) console.log(`  - ${w}`)
