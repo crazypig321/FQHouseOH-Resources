@@ -291,6 +291,17 @@ function validateAiRulesPayload(data, errors, warnings) {
         if (aliasSet.has(a)) errors.push(`${p}.roles「${role.name}」别名重复：${a}`)
         aliasSet.add(a)
       }
+      const roleTags = asArray(role.tags) || []
+      const roleTagSet = new Set()
+      for (const tag of roleTags) {
+        if (roleTagSet.has(tag)) warnings.push(`${p}.roles「${role.name}」特点标签重复：${tag}`)
+        roleTagSet.add(tag)
+      }
+      const ageRaw = typeof role.age === 'string' ? role.age.trim().toLowerCase() : ''
+      if (ageRaw.length > 0 && ageRaw !== 'unknown'
+        && !/child|young|middle|elder|童|孩|老|翁|叟|妪|媪|中年|壮|妇人|大叔|少|青|姑娘|小伙/.test(ageRaw)) {
+        warnings.push(`${p}.roles「${role.name}」age「${role.age}」无法识别为 child/young/middle/elder，导入后按未指定处理`)
+      }
     }
     const excludeSet = new Set()
     for (const w of exclude) {

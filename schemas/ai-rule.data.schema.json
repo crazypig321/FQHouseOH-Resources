@@ -37,6 +37,12 @@
           "items": { "type": "string", "minLength": 1, "maxLength": 24 }
         },
         "gender": { "enum": ["male", "female", "男", "女", ""] },
+        "age": { "type": "string", "maxLength": 24 },
+        "tags": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "type": "string", "minLength": 1, "maxLength": 12 }
+        },
         "voice": { "type": "string", "maxLength": 80 }
       }
     },

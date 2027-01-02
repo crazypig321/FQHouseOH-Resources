@@ -188,6 +188,16 @@ function validateEngines(list, errors, prefix, { allowTokenValueEmpty = false } 
   })
 }
 
+function normalizeAgeHint(raw) {
+  const t = String(raw || '').trim().toLowerCase()
+  if (!t) return ''
+  if (t.includes('child') || t.includes('童') || t.includes('孩')) return 'child'
+  if (t.includes('elder') || t.includes('老') || t.includes('翁') || t.includes('叟') || t.includes('妪') || t.includes('媪')) return 'elder'
+  if (t.includes('middle') || t.includes('中年') || t.includes('壮') || t.includes('妇人') || t.includes('大叔')) return 'middle'
+  if (t.includes('young') || t.includes('少') || t.includes('青') || t.includes('姑娘') || t.includes('小伙')) return 'young'
+  return ''
+}
+
 function validateAiRules(data, errors, warnings) {
   let rules = []
   if (Array.isArray(data)) rules = data
@@ -246,6 +256,26 @@ function validateAiRules(data, errors, warnings) {
       }
       if (role.gender !== undefined && !['male', 'female', '男', '女', ''].includes(role.gender)) {
         errors.push(`${rp}.gender 只能为 male / female / 空串`)
+      }
+      if (role.age !== undefined) {
+        if (typeof role.age !== 'string' || role.age.length > 24) errors.push(`${rp}.age 需为 ≤24 字的字符串`)
+        else {
+          const ageRaw = role.age.trim()
+          if (ageRaw.length > 0 && ageRaw.toLowerCase() !== 'unknown' && normalizeAgeHint(ageRaw) === '') {
+            warnings.push(`${rp}.age「${role.age}」无法识别为 child/young/middle/elder，导入后按未指定处理`)
+          }
+        }
+      }
+      if (role.tags !== undefined) {
+        if (!Array.isArray(role.tags) || role.tags.length > 8) errors.push(`${rp}.tags 最多 8 个`)
+        else {
+          const tset = new Set()
+          for (const tag of role.tags) {
+            if (typeof tag !== 'string' || tag.length === 0 || tag.length > 12) errors.push(`${rp}.tags 每项需为 1~12 字`)
+            if (tset.has(tag)) errors.push(`${rp}.tags 特点标签重复：${tag}`)
+            tset.add(tag)
+          }
+        }
       }
       checkLen(errors, `${rp}.voice`, role.voice, 80)
     })
