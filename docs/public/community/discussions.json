@@ -1,6 +1,6 @@
 {
   "schema": "fqhouse-community@1",
-  "generatedAt": "2027-01-02T05:59:40.228Z",
+  "generatedAt": "2027-01-02T09:27:30.505Z",
   "repo": "crazypig321/FQHouseOH-Resources",
   "categories": [
     {
@@ -47,6 +47,25 @@
     }
   ],
   "discussions": [
+    {
+      "number": 13,
+      "title": "1.5.0 重要更新：漫画阅读页新增 AI 超分增强",
+      "url": "https://github.com/crazypig321/FQHouseOH-Resources/discussions/13",
+      "createdAt": "2027-01-02T09:27:16Z",
+      "updatedAt": "2027-01-02T09:27:16Z",
+      "upvoteCount": 1,
+      "category": {
+        "name": "Announcements",
+        "slug": "announcements",
+        "emoji": ":mega:"
+      },
+      "author": {
+        "login": "crazypig321",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/29396283?u=6bbac07e7763ff31edc538245cb4e73baf0a79ae&v=4"
+      },
+      "comments": 0,
+      "excerpt": "FQHouseOH 鸿蒙版 1.5.0 重要更新 本次 1.5.0 重点升级了漫画阅读页体验： AI 超分增强（翻页与上下滚动模式）：端侧 AI 重建漫画画面细节，画面更清晰；开启后支持主题色光带擦除暗色遮罩进行对比揭示，下一张自动预取超分图，翻页衔接更顺滑。关闭即恢复原图；超分缓存在缓存与管理页拆分显示并支持单独清理。 眉页/眉脚位置调整：漫画阅读页支持眉"
+    },
     {
       "number": 10,
       "title": "FQHouseOH 社区留言板",
